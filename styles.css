@@ -2074,32 +2074,70 @@ button:not(:where(.booking-widget *)) {
 }
 
 .portal-start .portal-explore {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 18px;
   min-height: 56px;
-  padding: 16px 28px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 14px 18px 14px 28px;
+  border: 1px solid #afe6c7;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: linear-gradient(135deg, #edfff4, #a4eac4);
+  color: #10251c;
+  box-shadow: 0 0 28px rgba(139, 255, 194, 0.26), 0 8px 26px rgba(0, 0, 0, 0.38);
   font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-decoration: none;
-  transition: background 180ms ease, border-color 180ms ease;
+  transition: box-shadow 180ms ease, border-color 180ms ease;
 }
 
-.portal-start .portal-explore:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.7);
+.portal-start .portal-explore > span {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-start .portal-explore > [aria-hidden="true"] {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: rgba(15, 44, 31, 0.12);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.portal-start .portal-explore:hover,
+.portal-start .portal-explore:focus-visible {
+  border-color: #fff;
+  box-shadow: 0 0 36px rgba(139, 255, 194, 0.42), 0 8px 26px rgba(0, 0, 0, 0.38);
 }
 
 .portal-start .portal-explore:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portal-start .portal-explore::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.52) 50%, transparent 66%);
+    transform: translateX(-100%);
+    animation: explore-glint 850ms ease-out 550ms 1;
+  }
+}
+
+@keyframes explore-glint {
+  to { transform: translateX(100%); }
 }
 
 .about-intro {
