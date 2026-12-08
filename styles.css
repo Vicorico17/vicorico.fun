@@ -2869,16 +2869,59 @@ button:not(:where(.booking-widget *)) {
   line-height: 1.5;
 }
 
-.bio-comic {
+.bio-comic-disclosure {
   --comic-ink: #0b0a09;
   --comic-paper: #efe8da;
   --comic-red: #711a11;
   --comic-serif: "IM Fell English", Georgia, serif;
   --comic-type: "Special Elite", "Courier New", monospace;
-  display: grid;
   justify-self: center;
   width: min(1320px, calc(100vw - 32px));
   min-width: 0;
+}
+
+.bio-comic-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 2px solid var(--comic-ink);
+  background: var(--comic-paper);
+  box-shadow: 4px 4px var(--comic-red);
+  color: var(--comic-ink);
+  cursor: pointer;
+  font: 400 clamp(1.25rem, 3vw, 1.65rem) / 1.1 var(--comic-serif);
+  list-style: none;
+}
+
+.bio-comic-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.bio-comic-toggle span::before {
+  content: "+";
+}
+
+.bio-comic-disclosure[open] .bio-comic-toggle span::before {
+  content: "−";
+}
+
+.bio-comic-toggle:hover {
+  background: #f6ecd6;
+}
+
+.bio-comic-toggle:focus-visible {
+  outline: 2px solid var(--comic-paper);
+  outline-offset: 4px;
+}
+
+.bio-comic {
+  display: grid;
+  margin-block-start: clamp(18px, 3vw, 32px);
   gap: clamp(38px, 6vw, 84px);
   padding: clamp(16px, 4vw, 56px);
   background:
