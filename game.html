@@ -10,7 +10,7 @@
     <title>Vico’s Quest | vico.wtf</title>
     <link rel="icon" href="assets/vicos-quest.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="cv-game.css?v=20261101a">
+    <link rel="stylesheet" href="cv-game.css?v=20261208">
   </head>
   <body class="game-page">
     <svg class="game-icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -25,6 +25,13 @@
       <symbol id="power-guard" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
       <symbol id="power-flow" viewBox="0 0 24 24"><path d="M19 7a8 8 0 0 0-14-1L3 9m0-5v5h5m-3 8a8 8 0 0 0 14 1l2-3m0 5v-5h-5"/></symbol>
       <symbol id="power-all" viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3.5 3.5m7 7L19 19m0-14-3.5 3.5m-7 7L5 19"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="power-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/></symbol>
+      <symbol id="power-wave" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><path d="M5 5a10 10 0 0 1 14 0m0 14a10 10 0 0 1-14 0M2 10v4m20-4v4"/></symbol>
+      <symbol id="power-heal" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/></symbol>
+      <symbol id="power-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="power-reach" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="power-checkpoint" viewBox="0 0 24 24"><path d="M5 21V3m0 1h14l-3 4 3 4H5m-3 9h6"/></symbol>
+      <symbol id="power-pulse" viewBox="0 0 24 24"><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1-2 2-2 5 0 8l8 8 8-8c2-3 2-6 0-8ZM2 12h5l2-4 3 7 2-3h8"/></symbol>
     </svg>
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="vico.wtf home">
@@ -129,26 +136,8 @@
 
           <section class="game-panel game-discovery is-hidden" data-game-discovery role="dialog" aria-modal="true" aria-labelledby="discovery-title">
             <p class="panel-kicker" data-discovery-kicker>AI &amp; agents</p>
-            <h2 id="discovery-title" data-discovery-title>Choose a power</h2>
-            <p data-discovery-intro></p>
+            <h2 id="discovery-title">Choose a power</h2>
             <div class="artifact-choices" data-discovery-choices></div>
-            <div class="artifact-reveal is-hidden" data-discovery-reveal>
-              <p class="panel-kicker">Upgrade acquired · <em class="artifact-lane" data-reveal-lane>STRIKE</em></p>
-              <h3 data-reveal-title>Upgrade</h3>
-              <div class="reveal-grid">
-                <p class="reveal-line"><span data-reveal-game></span></p>
-                <details class="power-project-details"><summary>Behind the power</summary><p data-reveal-real></p></details>
-              </div>
-              <div class="reveal-unlock is-hidden" data-reveal-unlock>
-                <p class="panel-kicker">New ability unlocked</p>
-                <h3 data-reveal-unlock-title>Forward Deploy</h3>
-                <p data-reveal-unlock-copy></p>
-              </div>
-              <div class="panel-actions">
-                <button class="panel-button primary" type="button" data-discovery-continue>Continue the quest</button>
-                <a class="panel-button" data-reveal-link href="index.html" target="_blank" rel="noopener">Open the project</a>
-              </div>
-            </div>
           </section>
 
           <section class="game-panel game-cv is-hidden" data-game-cv role="dialog" aria-modal="true" aria-labelledby="cv-title">
@@ -205,6 +194,6 @@
       </div>
     </main>
 
-    <script type="module" src="cv-game.js?v=20261101a"></script>
+    <script type="module" src="cv-game.js?v=20261208"></script>
   </body>
 </html>

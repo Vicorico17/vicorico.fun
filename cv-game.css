@@ -633,101 +633,6 @@
   background: rgba(251, 113, 133, 0.18);
 }
 
-.artifact-choices {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.artifact-choice {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas:
-    "key lane"
-    "key title"
-    "key project"
-    "key teaser"
-    "key cv";
-  column-gap: 12px;
-  row-gap: 5px;
-  align-items: start;
-  min-height: 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-left: 3px solid var(--castle-color, #ffffff);
-  border-radius: 13px;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 64%), rgba(255, 255, 255, 0.045);
-  color: #ffffff;
-  cursor: pointer;
-  font: inherit;
-  padding: 12px 14px;
-  text-align: left;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.artifact-choice kbd {
-  grid-area: key;
-  align-self: start;
-  min-width: 30px;
-  min-height: 30px;
-  justify-content: center;
-  border-radius: 50%;
-  border-color: var(--castle-color, rgba(255, 255, 255, 0.3));
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.artifact-choice b {
-  grid-area: title;
-  font-size: 1rem;
-  font-weight: 900;
-  line-height: 1.1;
-}
-
-.artifact-choice span {
-  grid-area: teaser;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 0.82rem;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.artifact-choice .artifact-project {
-  grid-area: project;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 0.7rem;
-  font-weight: 850;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-}
-
-.artifact-choice .artifact-effect {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.artifact-choice:hover,
-.artifact-choice:focus-visible {
-  border-color: var(--castle-color, #ffffff);
-  background: rgba(255, 255, 255, 0.13);
-  transform: translateX(2px);
-}
-
-.artifact-choice.is-selected {
-  border-color: var(--castle-color, #ffffff);
-  border-left-width: 5px;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.18), transparent 75%), rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px var(--castle-color, #ffffff);
-}
-
-.artifact-reveal {
-  margin-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  padding-top: 16px;
-}
-
-.artifact-reveal.is-hidden {
-  display: none;
-}
-
 .artifact-collection {
   display: grid;
   gap: 8px;
@@ -1521,65 +1426,6 @@
   font-weight: 900;
 }
 
-.reveal-line {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  align-items: start;
-  margin-top: 8px !important;
-}
-
-.reveal-label {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  width: max-content;
-  min-height: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.68rem;
-  font-weight: 900;
-  padding: 0 0.5rem;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.reveal-unlock {
-  margin-top: 14px;
-  border: 1px solid rgba(139, 211, 255, 0.45);
-  border-radius: 10px;
-  background: rgba(139, 211, 255, 0.1);
-  padding: 12px 14px;
-}
-
-.reveal-unlock.is-hidden {
-  display: none;
-}
-
-.reveal-unlock h3 {
-  margin-bottom: 4px;
-}
-
-.artifact-choice small {
-  grid-area: cv;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 0.8rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-.artifact-choice {
-  min-height: 64px;
-  grid-template-areas:
-    "key lane"
-    "key title"
-    "key project"
-    "key teaser"
-    "key cv";
-}
-
 .artifact-lane {
   grid-area: lane;
   display: inline-flex;
@@ -1624,10 +1470,6 @@
 }
 
 .build-list li b .power-icon {
-  margin-right: 0.35rem;
-}
-
-.reveal-unlock h3 .power-icon {
   margin-right: 0.35rem;
 }
 
@@ -1748,13 +1590,6 @@
   }
 }
 
-/* Reveal blocks and panel notes */
-
-.reveal-grid {
-  display: grid;
-  gap: 4px;
-}
-
 .panel-note {
   margin-top: 8px !important;
   color: rgba(255, 255, 255, 0.6) !important;
@@ -1784,18 +1619,6 @@
   margin-bottom: 0;
 }
 
-@media (min-width: 620px) {
-  .reveal-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .reveal-line {
-    grid-template-columns: 1fr;
-    row-gap: 6px;
-  }
-}
-
 @media (max-width: 760px), (pointer: coarse) {
   .hud-kicker {
     display: none;
@@ -1816,84 +1639,122 @@
   }
 }
 
-/* Compact icon-led power choices for the castle selection screen. */
+.game-discovery {
+  width: min(660px, 100%);
+  padding: clamp(12px, 3vw, 26px);
+  text-align: center;
+}
+
 .game-discovery .panel-kicker {
   color: var(--castle-color, #8bd3ff);
 }
 
 .game-discovery h2 {
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 
-.game-discovery [data-discovery-intro] {
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 0.84rem;
+.artifact-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 14px);
+  margin-top: clamp(12px, 2.4vw, 24px);
 }
 
-.game-discovery .artifact-choices {
-  gap: 7px;
-  margin-top: 12px;
-}
-
-.game-discovery .artifact-choice {
-  grid-template-columns: 54px minmax(0, 1fr) auto;
-  grid-template-areas:
-    "lane title key"
-    "lane teaser key";
-  column-gap: 10px;
-  row-gap: 2px;
-  align-items: center;
-  min-height: 74px;
-  padding: 9px 11px;
-}
-
-.game-discovery .artifact-choice kbd {
-  align-self: center;
-  min-width: 26px;
-  min-height: 26px;
-  font-size: 0.76rem;
-}
-
-.game-discovery .artifact-lane {
-  width: 50px;
-  height: 50px;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--castle-color, #8bd3ff) 55%, transparent);
+.artifact-choice {
+  --power-accent: var(--castle-color, #8bd3ff);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  align-items: start;
+  gap: 5px;
+  min-width: 0;
+  padding: clamp(9px, 2vw, 18px) clamp(4px, 1.4vw, 12px);
+  border: 1px solid color-mix(in srgb, var(--power-accent) 32%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--castle-color, #8bd3ff) 17%, transparent);
+  background:
+    radial-gradient(ellipse at 50% 24%, color-mix(in srgb, var(--power-accent) 16%, transparent), transparent 70%),
+    #111522;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.game-discovery .artifact-lane .power-icon {
-  width: 30px;
-  height: 30px;
+.artifact-choice[data-lane="STRIKE"] { --power-accent: #ffd285; }
+.artifact-choice[data-lane="FLOW"] { --power-accent: #83e9db; }
+.artifact-choice[data-lane="GUARD"] { --power-accent: #a9c1ff; }
+
+.artifact-choice:is(:hover, :focus-visible) {
+  border-color: var(--power-accent);
+  background-color: #222b3d;
 }
 
-.game-discovery .artifact-choice b {
-  align-self: end;
-  font-size: 0.94rem;
+.artifact-choice:active {
+  background-color: #303e54;
 }
 
-.game-discovery .artifact-choice .artifact-project {
-  align-self: center;
-  color: rgba(255, 255, 255, 0.56);
-  font-size: 0.66rem;
-  letter-spacing: 0.02em;
-  text-transform: none;
+.artifact-choice kbd {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-start: 5px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0 3px;
+  justify-content: center;
+  font-size: .64rem;
 }
 
-.game-discovery .artifact-choice .artifact-effect {
-  align-self: start;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 0.72rem;
+.artifact-emblem {
+  display: grid;
+  width: clamp(37px, 11vw, 72px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 4px;
+  border: 1px solid color-mix(in srgb, var(--power-accent) 50%, transparent);
+  border-radius: 18%;
+  background: color-mix(in srgb, var(--power-accent) 14%, #111522);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14);
+  color: var(--power-accent);
+}
+
+.artifact-emblem .power-icon {
+  width: 65%;
+  height: 65%;
+  stroke-width: 1.5;
+}
+
+.artifact-choice b {
+  font-size: clamp(.8rem, 3.2vw, 1rem);
+  line-height: 1.12;
+}
+
+.artifact-effect {
+  color: #e0e6f0;
+  font-size: clamp(.68rem, 2.5vw, .84rem);
   line-height: 1.2;
 }
 
-.game-discovery [data-discovery-intro]:empty { display: none; }
-.power-project-details { font-size: 0.8rem; color: #cbd5e1; }
-.power-project-details summary { cursor: pointer; padding: 8px 0; }
+.artifact-project {
+  color: #adb9ca;
+  font-size: clamp(.64rem, 2.3vw, .76rem);
+  line-height: 1.2;
+}
+
+.cv-project-details {
+  margin-top: 6px;
+}
+
+.cv-project-details summary {
+  cursor: pointer;
+}
+
 @media (hover: none) {
-  .game-discovery .artifact-choice kbd { display: none; }
-  .game-discovery .artifact-choice { grid-template-columns: 54px minmax(0, 1fr); grid-template-areas: "lane title" "lane teaser"; }
+  .artifact-choice kbd { display: none; }
 }
 
 .pc-controls-panel .pc-tutorial-steps {

@@ -8,7 +8,7 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 850 })
     await page.route('**/cv-game.js*', async route => {
       const response = await route.fetch()
-      await route.fulfill({ response, body: await response.text() + '\nwindow.__gateTest = { state, castleObjects, mobs, updateCastles, render, camera, buildingColliders };' })
+      await route.fulfill({ response, body: await response.text() + '\nwindow.__gateTest = { state, castleObjects, mobs, updateCastles, updateDiscoveryTrigger, render, camera, buildingColliders };' })
     })
     await page.goto('/game.html')
     await page.locator('[data-game-start]').click()
@@ -44,6 +44,43 @@ for (const width of [1280, 390]) {
     expect(result.strength).toBe(1)
     expect(result.count).toBeLessThanOrEqual(36)
     await page.screenshot({ path: `output/gate-portal-${width}.png` })
+
+    await page.evaluate(() => {
+      const { state, castleObjects, updateDiscoveryTrigger } = (window as any).__gateTest
+      state.player.z = castleObjects[0].z
+      updateDiscoveryTrigger()
+    })
+    const powers = page.getByRole('dialog', { name: 'Choose a power' })
+    await expect(powers.getByRole('button')).toHaveCount(3)
+    const icons = await powers.locator('.artifact-emblem use').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))
+    expect(icons).toEqual(['#power-bolt', '#power-dash', '#power-drone'])
+    await expect(powers.getByRole('button', { name: 'Agent Companion' })).toContainText('Masscall')
+    await powers.screenshot({ path: `output/game-powers-${width}.png` })
+    if (width > 400) {
+      await expect(powers.getByRole('button', { name: 'Inference Boost' })).toBeFocused()
+      await page.keyboard.press('ArrowRight')
+      await expect(powers.getByRole('button', { name: 'Private Vault' })).toBeFocused()
+      await page.keyboard.press('Enter')
+    } else {
+      await powers.getByRole('button', { name: 'Agent Companion' }).click()
+    }
+    await expect(powers).toBeHidden()
+    const build = await page.evaluate(() => {
+      const { state } = (window as any).__gateTest
+      return { phase: state.phase, chosen: state.collected, dash: state.abilities.dash, next: state.unlockedIndex }
+    })
+    expect(build).toEqual({
+      phase: 'play',
+      chosen: [{ castleId: 'ai', artifactId: width > 400 ? 'private-ai' : 'agent-workflows' }],
+      dash: true,
+      next: 1,
+    })
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Back to the quest' })).toBeFocused()
+    const project = width > 400 ? 'Neo Labs' : 'Masscall'
+    const projectDetails = page.locator('[data-cv-upgrades] details').filter({ hasText: project })
+    await projectDetails.locator('summary').press('Enter')
+    await expect(projectDetails.getByRole('link')).toBeVisible()
     expect(errors).toEqual([])
   })
 }

@@ -49,19 +49,7 @@ const introNode = document.querySelector("[data-game-intro]");
 const gameOverNode = document.querySelector("[data-game-over]");
 const discoveryNode = document.querySelector("[data-game-discovery]");
 const discoveryKickerNode = document.querySelector("[data-discovery-kicker]");
-const discoveryTitleNode = document.querySelector("[data-discovery-title]");
-const discoveryIntroNode = document.querySelector("[data-discovery-intro]");
 const discoveryChoicesNode = document.querySelector("[data-discovery-choices]");
-const discoveryRevealNode = document.querySelector("[data-discovery-reveal]");
-const revealLaneNode = document.querySelector("[data-reveal-lane]");
-const revealTitleNode = document.querySelector("[data-reveal-title]");
-const revealGameNode = document.querySelector("[data-reveal-game]");
-const revealRealNode = document.querySelector("[data-reveal-real]");
-const revealLinkNode = document.querySelector("[data-reveal-link]");
-const revealUnlockNode = document.querySelector("[data-reveal-unlock]");
-const revealUnlockTitleNode = document.querySelector("[data-reveal-unlock-title]");
-const revealUnlockCopyNode = document.querySelector("[data-reveal-unlock-copy]");
-const discoveryContinueNode = document.querySelector("[data-discovery-continue]");
 const cvNode = document.querySelector("[data-game-cv]");
 const cvAbilitiesNode = document.querySelector("[data-cv-abilities]");
 const cvUpgradesNode = document.querySelector("[data-cv-upgrades]");
@@ -92,16 +80,16 @@ function createPowerIcon(name) {
 
 const powerPresentation = {
   "Inference Boost": {
-    "icon": "strike",
-    "text": "Faster attacks · faster arrows"
+    "icon": "bolt",
+    "text": "Faster attacks"
   },
   "Private Vault": {
     "icon": "dash",
-    "text": "+8% movement speed"
+    "text": "+8% speed"
   },
   "Agent Companion": {
     "icon": "drone",
-    "text": "Auto-zap drone · every 1.5s"
+    "text": "Auto-zap drone"
   },
   "Enriched Kills": {
     "icon": "sword",
@@ -109,71 +97,71 @@ const powerPresentation = {
   },
   "Multi-Shot": {
     "icon": "bow",
-    "text": "3 arrows · +1 arc target"
+    "text": "Triple arrows"
   },
   "Self-Improving": {
     "icon": "growth",
-    "text": "+4% damage / kill · max 60%"
+    "text": "+4% damage per kill"
   },
   "Holder Rally": {
-    "icon": "guard",
-    "text": "Hit-triggered shockwave"
+    "icon": "wave",
+    "text": "Shockwave on hit"
   },
   "Favorable Odds": {
     "icon": "target",
-    "text": "25% critical chance · grows on misses"
+    "text": "25% crit chance"
   },
   "x402 Rails": {
-    "icon": "dash",
-    "text": "40% faster dash recharge · dash damage"
+    "icon": "bolt",
+    "text": "Damaging dash"
   },
   "Cycle Survivor": {
     "icon": "dash",
-    "text": "+12% movement speed"
+    "text": "+12% speed"
   },
   "Grant Funding": {
-    "icon": "flow",
-    "text": "+50% healing · heal 30"
+    "icon": "heal",
+    "text": "+50% healing"
   },
   "Tooling Surfaces": {
-    "icon": "target",
-    "text": "More range on every weapon"
+    "icon": "reach",
+    "text": "Longer reach"
   },
   "Clip Cutter": {
     "icon": "sword",
-    "text": "Sword cleave · 7-unit reach"
+    "text": "Sword cleave"
   },
   "Artist Roster": {
     "icon": "drone",
-    "text": "+1 drone · max 2"
+    "text": "+1 drone"
   },
   "Vision-Aware": {
-    "icon": "target",
-    "text": "30% slower shots · firing warnings"
+    "icon": "eye",
+    "text": "30% slower enemy shots"
   },
   "Cost-Aware": {
     "icon": "guard",
     "text": "30% less damage"
   },
   "Checkpoint Tap": {
-    "icon": "guard",
-    "text": "3s castle shield · +12% speed"
+    "icon": "checkpoint",
+    "text": "Checkpoint shield"
   },
   "Read the Tape": {
     "icon": "target",
-    "text": "+1 damage to weakened enemies"
+    "text": "+1 damage vs. weak foes"
   },
   "Still Running": {
-    "icon": "flow",
-    "text": "Regenerate after 3s"
+    "icon": "pulse",
+    "text": "Health regen"
   },
   "Importance Ranking": {
     "icon": "target",
-    "text": "+1 damage to toughest enemy"
+    "text": "+1 damage vs. toughest foe"
   },
   "Dev Mode": {
     "icon": "all",
-    "text": "+1 damage · 50% faster dash recharge"
+    "text": "+1 damage · faster dash"
   }
 };
 
@@ -183,8 +171,8 @@ const pitchLine = "I turn messy workflows into useful AI systems, agents, and pa
 // Every castle is one chapter of the portfolio. The forecourt objective is the
 // subject-flavoured task; the three artifacts inside are real projects, and each
 // grants one distinct upgrade whose effect mirrors the real fact. `fact` is the
-// twelve-word version shown on the choice card; `example` is the full paragraph
-// shown after picking. Perk deltas: *Mult keys multiply, booleans OR, others add.
+// short version used in the HUD and CV; `example` expands it in the CV.
+// Perk deltas: *Mult keys multiply, booleans OR, others add.
 const castles = [
   {
     id: "ai",
@@ -714,7 +702,7 @@ const state = {
   message: "",
   messageAt: 0,
   collected: [],
-  discovery: { index: -1, chosen: null },
+  discoveryIndex: -1,
   joystick: { active: false, pointerId: null, x: 0, y: 0, magnitude: 0, centerX: 0, centerY: 0, radius: 40 },
   dash: { cooldown: 0, timer: 0, dirX: 0, dirZ: -1, hitIds: new Set() },
   boss: { stage: "none", mesh: null, hp: 0, maxHp: 26, volleyCooldown: 2.5, slamCooldown: 6, slamTimer: 0, slamming: false, endTimer: 0, minionWave: 0, telegraphed: false },
@@ -2355,7 +2343,7 @@ function resetGame() {
   state.survivorUsed = -1;
   state.deaths = 0;
   state.collected = [];
-  state.discovery = { index: -1, chosen: null };
+  state.discoveryIndex = -1;
   state.dash = { cooldown: 0, timer: 0, dirX: 0, dirZ: -1, hitIds: new Set() };
   state.run = { startedAt: clock.elapsedTime, lastInputAt: clock.elapsedTime, idlePrompts: 0 };
   state.priorityTarget = null;
@@ -3044,7 +3032,7 @@ function updateCastles(dt) {
         spawnBurst(item.x, 1.5, item.z + 3.9, item.castle.color, 16, { speed: 3.4, lift: 3.6, life: 0.8 });
         spawnRingPulse(item.x, item.z + 4.4, item.castle.color, 4.5, 0.7);
         if (isCurrent) gameAudio.cue("gate");
-        if (isCurrent && !item.discovered) setMessage("Gate open. Walk through to choose a project and its in-game ability.");
+        if (isCurrent && !item.discovered) setMessage("Gate open. Walk in to choose a power.");
       }
       item.gateProgress = Math.min(1, item.gateProgress + dt / gateAnimDuration);
     }
@@ -3743,11 +3731,11 @@ function updateHud(force = false) {
   if (focus.discovered) {
     const entry = state.collected.find((collected) => collected.castleId === castle.id);
     const artifact = entry ? castle.artifacts.find((candidate) => candidate.id === entry.artifactId) : null;
-    cardKickerNode.textContent = "Reconnected";
-    cardTitleNode.textContent = artifact ? `Upgrade: ${artifact.upgrade.name}` : castle.shortTitle;
-    cardCopyNode.textContent = artifact ? `${artifact.title}. ${artifact.fact}` : castle.intro;
+    cardKickerNode.textContent = artifact ? "Power equipped" : "Reconnected";
+    cardTitleNode.textContent = artifact?.upgrade.name || castle.shortTitle;
+    cardCopyNode.textContent = artifact?.project || castle.intro;
     setCardList([
-      { text: artifact ? artifact.upgrade.effect : "Upgrade equipped", done: true },
+      { text: artifact ? powerPresentation[artifact.upgrade.name]?.text || artifact.upgrade.effect : "Upgrade equipped", done: true },
       { text: `${visited.size} of ${castles.length} chapters` },
     ]);
     return;
@@ -3833,8 +3821,7 @@ function switchWeapon() {
   updateHud(true);
 }
 
-// Perks are always rebuilt from the collected upgrades so re-choosing inside a
-// discovery panel never double-applies anything.
+// Rebuild perks from the collected upgrades so each castle contributes once.
 function recomputePerks(options = {}) {
   const perks = basePerks();
   state.collected.forEach((entry) => {
@@ -3885,38 +3872,42 @@ function openDiscovery(item) {
   state.player.vx = 0;
   state.player.vz = 0;
   state.dash.timer = 0;
-  state.discovery = { index: item.index, chosen: null };
+  state.discoveryIndex = item.index;
   setPhase("discovery");
   const castle = item.castle;
   discoveryNode.style.setProperty("--castle-color", castle.color);
   discoveryKickerNode.textContent = castle.shortTitle;
-  discoveryTitleNode.textContent = "Choose a power";
-  discoveryIntroNode.textContent = "";
   discoveryChoicesNode.replaceChildren(
     ...castle.artifacts.map((artifact, index) => {
+      const { project, upgrade } = artifact;
+      const presentation = powerPresentation[upgrade.name];
       const button = document.createElement("button");
       button.type = "button";
       button.className = "artifact-choice";
-      button.dataset.artifactIndex = String(index);
+      button.dataset.lane = upgrade.lane;
+      button.title = upgrade.effect;
+      button.setAttribute("aria-label", upgrade.name);
+      button.setAttribute("aria-description", `${upgrade.effect} Based on ${project}.`);
       const key = document.createElement("kbd");
       key.textContent = String(index + 1);
-      const lane = document.createElement("em");
-      lane.className = "artifact-lane";
-      lane.title = artifact.upgrade.lane;
-      lane.setAttribute("aria-label", `${artifact.upgrade.lane} power`);
-      lane.append(createPowerIcon(powerPresentation[artifact.upgrade.name]?.icon || artifact.upgrade.lane));
+      key.setAttribute("aria-hidden", "true");
+      button.setAttribute("aria-keyshortcuts", key.textContent);
+      const emblem = document.createElement("span");
+      emblem.className = "artifact-emblem";
+      emblem.append(createPowerIcon(presentation?.icon || upgrade.lane));
       const title = document.createElement("b");
-      title.textContent = artifact.upgrade.name;
+      title.textContent = upgrade.name;
       const teaser = document.createElement("span");
       teaser.className = "artifact-effect";
-      teaser.textContent = powerPresentation[artifact.upgrade.name]?.text || artifact.upgrade.effect;
-      button.title = artifact.upgrade.effect;
-      button.append(key, lane, title, teaser);
+      teaser.textContent = presentation?.text || upgrade.effect;
+      const source = document.createElement("small");
+      source.className = "artifact-project";
+      source.textContent = project;
+      button.append(key, emblem, title, teaser, source);
       button.addEventListener("click", () => chooseArtifact(index));
       return button;
     }),
   );
-  discoveryRevealNode.classList.add("is-hidden");
   showPanel(discoveryNode);
   window.setTimeout(() => {
     if (state.phase === "discovery") discoveryChoicesNode.querySelector("button")?.focus({ preventScroll: true });
@@ -3926,61 +3917,22 @@ function openDiscovery(item) {
 
 function chooseArtifact(index) {
   if (state.phase !== "discovery") return;
-  const item = castleObjects[state.discovery.index];
+  const item = castleObjects[state.discoveryIndex];
   const artifact = item?.castle.artifacts[index];
   if (!artifact) return;
-  const alreadyChosen = state.discovery.chosen === index;
-  state.discovery.chosen = index;
   state.collected = state.collected.filter((entry) => entry.castleId !== item.castle.id);
   state.collected.push({ castleId: item.castle.id, artifactId: artifact.id });
   recomputePerks({ healFull: Boolean(artifact.upgrade.healFull), healNow: artifact.upgrade.healNow || 0 });
-  discoveryChoicesNode.querySelectorAll("button").forEach((button, buttonIndex) => {
-    button.classList.toggle("is-selected", buttonIndex === index);
-  });
-  if (revealLaneNode) revealLaneNode.replaceChildren(createPowerIcon(artifact.upgrade.lane), document.createTextNode(artifact.upgrade.lane));
-  revealTitleNode.textContent = artifact.upgrade.name;
-  revealGameNode.textContent = powerPresentation[artifact.upgrade.name]?.text || artifact.upgrade.effect;
-  discoveryRevealNode.querySelector("details")?.removeAttribute("open");
-  revealRealNode.textContent = `${artifact.project} · ${artifact.example}`;
-  revealLinkNode.textContent = artifact.link.label;
-  revealLinkNode.href = artifact.link.href;
-  const unlock = coreUnlocks[item.index];
-  if (revealUnlockNode) {
-    revealUnlockNode.classList.toggle("is-hidden", !unlock);
-    if (unlock) {
-      revealUnlockTitleNode.replaceChildren(createPowerIcon(unlock.id), document.createTextNode(unlock.name));
-      revealUnlockCopyNode.textContent = `${unlock.effect} ${unlock.control}.`;
-    }
-  }
-  discoveryContinueNode.textContent = item.index === castles.length - 1 ? "Face the Fragmenter" : "Continue";
-  discoveryRevealNode.classList.remove("is-hidden");
-  discoveryContinueNode.focus();
-  discoveryRevealNode.scrollIntoView?.({ block: "nearest" });
-  if (!alreadyChosen) {
-    spawnBurst(item.x, 2.6, item.z, item.castle.color, 12, { speed: 2.8, lift: 3.4, life: 0.8 });
-    gameAudio.cue("upgrade");
-    vibrate(25);
-  }
-}
-
-function moveChoiceFocus(direction) {
-  const buttons = [...discoveryChoicesNode.querySelectorAll("button")];
-  if (!buttons.length) return;
-  const currentIndex = buttons.indexOf(document.activeElement);
-  const nextIndex = currentIndex === -1 ? 0 : (currentIndex + direction + buttons.length) % buttons.length;
-  buttons[nextIndex].focus({ preventScroll: true });
-}
-
-function continueDiscovery() {
-  if (state.phase !== "discovery" || state.discovery.chosen === null) return;
-  const item = castleObjects[state.discovery.index];
-  if (!item) return;
+  state.discoveryIndex = -1;
   item.discovered = true;
   visited.add(item.castle.id);
   state.unlockedIndex = Math.max(state.unlockedIndex, item.index + 1);
   hidePanel(discoveryNode);
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  spawnBurst(item.x, 2.6, item.z, item.castle.color, 12, { speed: 2.8, lift: 3.4, life: 0.8 });
   spawnRingPulse(item.x, item.z, item.castle.color, 6, 0.9);
+  gameAudio.cue("upgrade");
+  vibrate(25);
   const unlock = grantCoreUnlock(item.index);
   if (state.perks.checkpointShield > 0) state.invulnTimer = Math.max(state.invulnTimer, state.perks.checkpointShield);
   setPhase("play");
@@ -3995,9 +3947,17 @@ function continueDiscovery() {
   if (unlock) {
     setMessage(`${unlock.name} ready. ${unlock.control}. Leave through the back gate.`);
   } else if (next) {
-    setMessage(`${item.castle.shortTitle} reconnected. Next: ${next.shortTitle} (${next.artifacts.map((artifact) => artifact.project).join(", ")}).`);
+    setMessage(`${artifact.upgrade.name} equipped. Next: ${next.shortTitle}.`);
   }
   updateHud(true);
+}
+
+function moveChoiceFocus(direction) {
+  const buttons = [...discoveryChoicesNode.querySelectorAll("button")];
+  if (!buttons.length) return;
+  const currentIndex = buttons.indexOf(document.activeElement);
+  const nextIndex = currentIndex === -1 ? 0 : (currentIndex + direction + buttons.length) % buttons.length;
+  buttons[nextIndex].focus({ preventScroll: true });
 }
 
 function findArtifact(entry) {
@@ -4048,12 +4008,19 @@ function renderBuildEntry(found, withLink) {
   meta.textContent = `${found.artifact.title}: ${found.artifact.fact}`;
   li.append(meta);
   if (withLink) {
+    const details = document.createElement("details");
+    details.className = "cv-project-details";
+    const summary = document.createElement("summary");
+    summary.textContent = found.artifact.project;
+    const example = document.createElement("p");
+    example.textContent = found.artifact.example;
     const link = document.createElement("a");
     link.href = found.artifact.link.href;
     link.textContent = found.artifact.link.label;
     link.target = "_blank";
     link.rel = "noopener";
-    li.append(link);
+    details.append(summary, example, link);
+    li.append(details);
   }
   return li;
 }
@@ -4113,7 +4080,9 @@ function openCv() {
   showPanel(cvNode);
   document.querySelectorAll("[data-game-open-cv]").forEach((button) => button.setAttribute("aria-expanded", "true"));
   window.setTimeout(() => {
-    if (state.phase === "cv") cvNode.querySelector("[data-cv-close]")?.focus({ preventScroll: true });
+    if (state.phase === "cv" && !cvNode.contains(document.activeElement)) {
+      cvNode.querySelector("[data-cv-close]")?.focus({ preventScroll: true });
+    }
   }, 40);
   updateHud(true);
 }
@@ -4243,6 +4212,7 @@ window.addEventListener("keydown", (event) => {
 
   if (state.phase === "discovery") {
     if (key === "1" || key === "2" || key === "3") {
+      event.preventDefault();
       chooseArtifact(Number(key) - 1);
       return;
     }
@@ -4254,18 +4224,12 @@ window.addEventListener("keydown", (event) => {
       moveChoiceFocus(key === "ArrowLeft" || key === "ArrowUp" ? -1 : 1);
       return;
     }
-    if (key === " " || key === "Enter") {
-      if (discoveryNode?.contains(document.activeElement)) return;
-      event.preventDefault();
-      continueDiscovery();
-      return;
-    }
     if (key === "r" || key === "R") resetGame();
     return;
   }
 
   if (state.phase === "cv") {
-    if (key === "Tab" || key === "Escape") {
+    if (key === "Escape") {
       event.preventDefault();
       closeCv();
       return;
@@ -4511,11 +4475,6 @@ cvResetNode?.addEventListener("click", (event) => {
 cvResetConfirmNode?.addEventListener("click", (event) => {
   event.preventDefault();
   resetGame();
-});
-
-discoveryContinueNode?.addEventListener("click", (event) => {
-  event.preventDefault();
-  continueDiscovery();
 });
 
 document.addEventListener("selectstart", (event) => {
