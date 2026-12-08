@@ -2870,14 +2870,26 @@ button:not(:where(.booking-widget *)) {
 }
 
 .bio-comic {
-  --comic-ink: #211910;
-  --comic-paper: #f5e8cf;
+  --comic-ink: #0b0a09;
+  --comic-paper: #efe8da;
+  --comic-red: #711a11;
+  --comic-serif: "IM Fell English", Georgia, serif;
+  --comic-type: "Special Elite", "Courier New", monospace;
   display: grid;
-  gap: clamp(28px, 6vw, 68px);
+  justify-self: center;
+  width: min(1320px, calc(100vw - 32px));
   min-width: 0;
-  padding: clamp(16px, 5vw, 56px);
-  background: var(--comic-paper);
+  gap: clamp(38px, 6vw, 84px);
+  padding: clamp(16px, 4vw, 56px);
+  background:
+    radial-gradient(rgb(60 40 10 / .045) 1px, transparent 1px) 0 0 / 3px 3px,
+    var(--comic-paper);
   color: var(--comic-ink);
+}
+
+.bio-comic-header {
+  display: grid;
+  gap: clamp(14px, 2.5vw, 30px);
 }
 
 .home-page .bio-comic :is(h3, h4, p, time) {
@@ -2886,30 +2898,87 @@ button:not(:where(.booking-widget *)) {
 }
 
 .bio-comic h3 {
-  font: 900 clamp(2.3rem, 6vw, 5rem) / .95 Georgia, serif;
-  letter-spacing: -.055em;
+  font: italic 400 clamp(2.7rem, 8vw, 7rem) / .93 var(--comic-serif);
+  letter-spacing: -.035em;
+}
+
+.bio-comic-jumps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-block: 1px solid var(--comic-ink);
+  font: 400 clamp(.82rem, 2vw, 1.05rem) / 1 var(--comic-type);
+}
+
+.home-page .bio-comic-jumps a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 3px;
+}
+
+.bio-comic-jumps a + a {
+  border-inline-start: 1px solid rgb(11 10 9 / .22);
+}
+
+.home-page .bio-comic-jumps a:is(:hover, :focus-visible) {
+  background: var(--comic-ink);
+  color: var(--comic-paper);
 }
 
 .bio-comic-panel {
+  position: relative;
   display: grid;
   justify-items: start;
+  width: 100%;
   margin: 0;
+  scroll-margin-block-start: 24px;
 }
 
 .bio-comic-art {
   width: 100%;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
-  border: clamp(2px, .42vw, 5px) solid var(--comic-ink);
+  border: clamp(2px, .33vw, 4px) solid var(--comic-ink);
   background: #d3b88f;
 }
 
 .bio-comic-art img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bio-comic-inset {
+  position: absolute;
+  inset-block-start: 8%;
+  inset-inline-end: 4%;
+  z-index: 1;
+  width: clamp(84px, 18%, 220px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: clamp(2px, .3vw, 4px) solid var(--comic-ink);
+  background: var(--comic-ink);
+  box-shadow: 6px 6px rgb(11 10 9 / .3);
+}
+
+.bio-comic-inset img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bio-comic-inset-bitcoin img {
+  object-position: 79% center;
+  transform: scale(1.55);
+}
+
+.bio-comic-inset-moon img {
+  object-position: center top;
+  transform: translateY(9%) scale(1.1);
 }
 
 .bio-comic-caption {
-  z-index: 1;
+  z-index: 2;
   display: grid;
   gap: 7px;
   width: min(95%, 32rem);
@@ -2917,9 +2986,9 @@ button:not(:where(.booking-widget *)) {
   margin-inline-start: clamp(6px, 2.7vw, 28px);
   border: 2px solid var(--comic-ink);
   padding: clamp(10px, 2.1vw, 23px);
-  background: #fff5df;
+  background: #f6ecd6;
   box-shadow: 4px 4px var(--comic-ink);
-  font: 400 clamp(.85rem, 1.8vw, 1rem) / 1.5 "Courier New", monospace;
+  font: 400 clamp(.9rem, 1.8vw, 1.08rem) / 1.55 var(--comic-type);
 }
 
 .bio-comic-caption time {
@@ -2927,18 +2996,52 @@ button:not(:where(.booking-widget *)) {
 }
 
 .bio-comic-caption h4 {
-  font: 900 clamp(1.22rem, 3vw, 2rem) / 1.1 Georgia, serif;
+  font: 400 clamp(1.4rem, 3vw, 2.3rem) / 1.06 var(--comic-serif);
+}
+
+.bio-comic-footer {
+  display: grid;
+  min-height: clamp(132px, 22vw, 290px);
+  place-items: center;
+  padding: 18px;
+  background: var(--comic-red);
+  border: 3px solid var(--comic-ink);
+  color: var(--comic-paper);
+}
+
+.bio-comic-footer a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid currentColor;
+  font: 400 clamp(1.18rem, 3vw, 2rem) / 1.1 var(--comic-serif);
+}
+
+.home-page .bio-comic-footer a > span {
+  color: inherit;
+}
+
+.bio-comic :is(.bio-comic-jumps, .bio-comic-footer) a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 @media (min-width: 760px) {
-  .bio-comic-panel:nth-of-type(even) {
-    width: 78%;
+  .bio-comic-panel-narrow {
+    width: 82%;
     justify-self: end;
   }
 
-  .bio-comic-panel:nth-of-type(even) .bio-comic-caption {
+  .bio-comic-panel-narrow .bio-comic-caption {
     justify-self: end;
     margin-inline: 0 28px;
+  }
+}
+
+@media (max-width: 759px) {
+  .bio-comic-art {
+    aspect-ratio: 4 / 3;
   }
 }
 
@@ -2955,6 +3058,12 @@ button:not(:where(.booking-widget *)) {
       animation-timeline: view();
       animation-range: entry 0% cover 44%;
     }
+
+    .bio-comic-inset {
+      animation: bio-comic-inset 1s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
   }
 }
 
@@ -2966,6 +3075,11 @@ button:not(:where(.booking-widget *)) {
 @keyframes bio-comic-caption {
   from { transform: translateY(14px); }
   to { transform: translateY(0); }
+}
+
+@keyframes bio-comic-inset {
+  from { transform: translate(12px, 24px) rotate(7deg); }
+  to { transform: translate(0) rotate(3deg); }
 }
 
 @keyframes portalScan {

@@ -34,8 +34,8 @@
     <link rel="icon" href="assets/vicorico-mark.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Cinzel:wght@700;900&amp;family=DM+Serif+Display:ital@0;1&amp;family=Orbitron:wght@700;900&amp;family=Righteous&amp;family=Space+Grotesk:wght@700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261208c">
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Cinzel:wght@700;900&amp;family=DM+Serif+Display:ital@0;1&amp;family=IM+Fell+English:ital@0;1&amp;family=Orbitron:wght@700;900&amp;family=Righteous&amp;family=Space+Grotesk:wght@700&amp;family=Space+Mono:wght@700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261208d">
     <!-- Privacy-friendly analytics by Plausible -->
     <script async src="https://plausible.io/js/pa-wGcIQ25BqV8L2KPJVyEii.js"></script>
     <script>
@@ -331,8 +331,18 @@
           </dl>
         </div>
         <section class="bio-comic" aria-labelledby="bio-comic-title">
-          <h3 id="bio-comic-title">The path so far</h3>
-          <figure class="bio-comic-panel">
+          <header class="bio-comic-header">
+            <h3 id="bio-comic-title">The path so far</h3>
+            <nav class="bio-comic-jumps" aria-labelledby="bio-comic-title">
+              <a href="#bio-comic-2010">2010</a>
+              <a href="#bio-comic-2015">2015</a>
+              <a href="#bio-comic-2017">2017</a>
+              <a href="#bio-comic-2019">2019</a>
+              <a href="#bio-comic-2023">2023</a>
+              <a href="#bio-comic-2025">2025</a>
+            </nav>
+          </header>
+          <figure class="bio-comic-panel" id="bio-comic-2010">
             <div class="bio-comic-art">
               <img src="assets/bio-comic/started-young.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
             </div>
@@ -342,7 +352,30 @@
               <p>Started coding at 10, selling cupcakes, and learning early that products, margins, and distribution are a real game.</p>
             </figcaption>
           </figure>
-          <figure class="bio-comic-panel">
+          <figure class="bio-comic-panel bio-comic-panel-narrow" id="bio-comic-2015">
+            <div class="bio-comic-art">
+              <img src="assets/bio-comic/dropshipping.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="bio-comic-caption">
+              <time datetime="2015">2015</time>
+              <h4>First sustainable revenue-generating business</h4>
+              <p>Built my first dropshipping website and started learning internet commerce from the inside.</p>
+            </figcaption>
+          </figure>
+          <figure class="bio-comic-panel" id="bio-comic-2017">
+            <div class="bio-comic-art">
+              <img src="assets/bio-comic/first-bitcoin.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <div class="bio-comic-inset bio-comic-inset-bitcoin" aria-hidden="true">
+              <img src="assets/bio-comic/first-bitcoin.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="bio-comic-caption">
+              <time datetime="2017">2017</time>
+              <h4>First Bitcoin</h4>
+              <p>Got my first Bitcoin from trading CS:GO skins and went deeper into internet-native markets.</p>
+            </figcaption>
+          </figure>
+          <figure class="bio-comic-panel bio-comic-panel-narrow" id="bio-comic-2019">
             <div class="bio-comic-art">
               <img src="assets/bio-comic/baguri-and-spritzbox.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
             </div>
@@ -352,7 +385,20 @@
               <p>Launched Baguri, a Romanian marketplace for independent designers, and Spritzbox, a DIY home cocktail delivery kit.</p>
             </figcaption>
           </figure>
-          <figure class="bio-comic-panel">
+          <figure class="bio-comic-panel" id="bio-comic-2023">
+            <div class="bio-comic-art">
+              <img src="assets/bio-comic/gone.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <div class="bio-comic-inset bio-comic-inset-moon" aria-hidden="true">
+              <img src="assets/bio-comic/inkwell-moon.webp" alt="" width="341" height="341" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="bio-comic-caption">
+              <time datetime="2023">2023</time>
+              <h4>Saved Christmas with $GONE</h4>
+              <p>Saved Christmas. Launched $GONE with an airdrop to over 20k people, growing it into the biggest community coin on Polygon with a $10M+ market cap.</p>
+            </figcaption>
+          </figure>
+          <figure class="bio-comic-panel" id="bio-comic-2025">
             <div class="bio-comic-art">
               <img src="assets/bio-comic/ai-and-crypto.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
             </div>
@@ -362,6 +408,9 @@
               <p>Built across AI infrastructure, local-first applications, crypto tooling, and agentic commerce.</p>
             </figcaption>
           </figure>
+          <footer class="bio-comic-footer">
+            <a href="#proof">What I’m Actually Building <span aria-hidden="true">↗</span></a>
+          </footer>
         </section>
         <figure class="travel-map" aria-labelledby="travel-map-title">
           <figcaption class="travel-map-heading">
