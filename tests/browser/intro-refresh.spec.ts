@@ -29,7 +29,7 @@ test('Vico is interactive before Explore appears and the chooser supports keyboa
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#explore$/)
   await expect(page.locator('#explore')).toBeFocused()
-  await expect(page.getByRole('heading', { name: 'What do you wanna do?' })).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'what you wanna do' })).toBeInViewport()
   await page.keyboard.press('Tab')
   const bio = page.getByRole('link', { name: 'Bio & history' })
   await expect(bio).toBeFocused()
@@ -67,7 +67,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(page.locator('.portal-explore')).toBeInViewport()
 
     await page.locator('.portal-explore').click()
-    await expect(page.getByRole('heading', { name: 'What do you wanna do?' })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: 'what you wanna do' })).toBeInViewport()
     await page.evaluate(() => history.replaceState(null, '', location.pathname + location.search))
     await page.reload()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
@@ -78,7 +78,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
 test('Explore can be linked directly and Play a game opens Vico’s Quest', async ({ page }) => {
   await page.goto('/#explore')
-  await expect(page.getByRole('heading', { name: 'What do you wanna do?' })).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'what you wanna do' })).toBeInViewport()
   await page.getByRole('link', { name: 'Play a game', exact: true }).click()
   await expect(page).toHaveURL(/game.html$/)
 })
@@ -112,7 +112,7 @@ test('Explore opens while the background portfolio code is still downloading', a
 
     await page.locator('.portal-explore').click()
     await expect(page).toHaveURL(/#explore$/)
-    await expect(page.getByRole('heading', { name: 'What do you wanna do?' })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: 'what you wanna do' })).toBeInViewport()
     await expect(page.locator('.nimbus-nav')).toHaveCount(0)
     release()
     await expect(page.locator('.nimbus-nav')).toBeVisible()
