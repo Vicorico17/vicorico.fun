@@ -82,3 +82,75 @@ test('Explore can be linked directly and Play a game opens Vico’s Quest', asyn
   await page.getByRole('link', { name: 'Play a game', exact: true }).click()
   await expect(page).toHaveURL(/game.html$/)
 })
+
+test('Explore opens while the background portfolio code is still downloading', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    window.requestIdleCallback = (callback) => {
+      Object.assign(window, { warmPortfolioForTest: callback })
+      return 1
+    }
+  })
+
+  let release = () => {}
+  const gate = new Promise<void>(resolve => { release = resolve })
+  let loading = false
+  await page.route(/\/assets\/site-[^/]+\.js$/, async route => {
+    loading = true
+    await gate
+    await route.continue()
+  })
+
+  try {
+    await page.goto('/')
+    await page.locator('.text-flip-trigger').press('Enter')
+    await expect(page.locator('[data-title-themes]')).toHaveAttribute('data-title-theme', 'titanium')
+    expect(loading).toBe(false)
+    await page.waitForFunction(() => 'warmPortfolioForTest' in window)
+    await page.evaluate(() => (window as unknown as { warmPortfolioForTest: () => void }).warmPortfolioForTest())
+    await expect.poll(() => loading).toBe(true)
+
+    await page.locator('.portal-explore').click()
+    await expect(page).toHaveURL(/#explore$/)
+    await expect(page.getByRole('heading', { name: 'What do you wanna do?' })).toBeInViewport()
+    await expect(page.locator('.nimbus-nav')).toHaveCount(0)
+    release()
+    await expect(page.locator('.nimbus-nav')).toBeVisible()
+  } finally {
+    release()
+  }
+})
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`the comic changes scenes inside a pinned frame at ${viewport.width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.setViewportSize(viewport)
+    await page.goto('/#about')
+    await page.getByText('See the Vico comics', { exact: true }).click()
+    const stage = page.locator('.bio-comic-stage')
+    const current = stage.locator('[aria-current="location"]')
+    const desk = stage.locator('.bio-comic-inset-desk')
+    const first = page.locator('#bio-comic-2010')
+    const step = await first.evaluate(el => {
+      el.scrollIntoView({ behavior: 'instant', block: 'start' })
+      return el.getBoundingClientRect().height
+    })
+    await expect(current).toHaveText('2010')
+    await expect(desk).toHaveCSS('opacity', '0')
+    await page.mouse.move(viewport.width / 2, viewport.height / 2)
+    await page.mouse.wheel(0, Math.round(step * .62))
+    await expect(desk).toHaveCSS('opacity', '1')
+    await expect.poll(async () => Math.round((await stage.boundingBox())!.y)).toBe(12)
+    await page.mouse.wheel(0, Math.round(step * .45))
+    await expect(current).toHaveText('2015')
+    await expect(stage.getByRole('heading', { name: 'First sustainable revenue-generating business' })).toBeVisible()
+    await page.mouse.wheel(0, -Math.round(step * .65))
+    await expect(current).toHaveText('2010')
+    await stage.getByRole('link', { name: '2023' }).click()
+    await expect(page).toHaveURL(/#bio-comic-2023$/)
+    await expect(current).toHaveText('2023')
+
+    await page.goto('/?direct-comic=1#bio-comic-2023')
+    await expect(current).toHaveText('2023')
+  })
+}

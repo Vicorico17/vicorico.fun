@@ -13,20 +13,6 @@ function lerp(start, end, amount) {
   return start + (end - start) * amount;
 }
 
-function initExplore() {
-  const root = document.documentElement;
-  if (!root.classList.contains("explore-pending")) {
-    initPortalArt();
-    return;
-  }
-
-  window.setTimeout(() => root.classList.remove("intro-waiting"), 2500);
-  document.querySelector(".portal-explore").addEventListener("click", () => {
-    root.classList.remove("explore-pending");
-    initPortalArt();
-  }, { once: true });
-}
-
 function initPortalArt() {
   if (!portalArtNode) return;
 
@@ -81,6 +67,7 @@ function initPortalArt() {
   let dpr = 1;
   let nodes = [];
   let animationFrame = 0;
+  let visible = false;
 
   function uniqueLabels(count) {
     const shuffled = [...capabilityLabels];
@@ -201,13 +188,109 @@ function initPortalArt() {
 
   function restart() {
     window.cancelAnimationFrame(animationFrame);
+    if (!visible || document.hidden) return;
     resize();
     draw();
   }
 
   window.addEventListener("resize", restart);
+  document.addEventListener("visibilitychange", restart);
   motionQuery.addEventListener("change", restart);
-  restart();
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      restart();
+    }).observe(canvas);
+  } else {
+    visible = true;
+    restart();
+  }
+}
+
+function initBioComic() {
+  const disclosure = document.querySelector(".bio-comic-disclosure");
+  if (!disclosure) return;
+  const story = disclosure.querySelector(".bio-comic-story");
+  const stage = story.querySelector(".bio-comic-stage");
+  const track = story.querySelector(".bio-comic-track");
+  const links = [...story.querySelectorAll(".bio-comic-jumps a")];
+  const scenes = [...story.querySelectorAll(".bio-comic-panel")].map((panel) => {
+    const stop = document.createElement("div");
+    track.append(stop);
+    return { panel, stop, id: panel.id };
+  });
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 570px)");
+  let frame = 0;
+  let current = -1;
+
+  function draw() {
+    frame = 0;
+    const step = scenes[0].stop.offsetHeight;
+    if (!step) return;
+    const last = scenes.length - 1;
+    const distance = stage.getBoundingClientRect().top - story.getBoundingClientRect().top;
+    const position = clamp(distance / step, 0, last + 1);
+    const index = Math.min(last, Math.floor(position));
+    const progress = position - index;
+    const fade = index < last ? clamp((progress - .78) / .22, 0, 1) : 0;
+    const active = fade >= .5 ? index + 1 : index;
+
+    if (active !== current) {
+      current = active;
+      scenes.forEach(({ panel }, i) => panel.setAttribute("aria-hidden", String(i !== current)));
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    scenes.forEach(({ panel }, i) => {
+      const opacity = i === index ? 1 - fade : i === index + 1 ? fade : 0;
+      panel.classList.toggle("is-visible", opacity > 0);
+      if (!opacity) return;
+      const local = i === index ? progress : 0;
+      panel.style.setProperty("--scene-opacity", opacity);
+      panel.style.setProperty("--scene-shift", `${(1 - opacity) * (i === index ? -12 : 22)}px`);
+      panel.style.setProperty("--scene-zoom", 1.12 - local * .12);
+      panel.style.setProperty("--inset-reveal", clamp((local - .27) / .26, 0, 1));
+      panel.style.setProperty("--caption-shift", `${(1 - clamp(local / .32, 0, 1)) * 14}px`);
+    });
+    story.style.setProperty("--comic-progress", clamp(position / (last + .55), 0, 1));
+  }
+
+  function schedule() {
+    if (motion.matches && disclosure.open && !frame) frame = requestAnimationFrame(draw);
+  }
+
+  function syncMotion() {
+    story.classList.toggle("is-scroll-comic", motion.matches);
+    current = -1;
+    // Keep chapter links native in both layouts.
+    scenes.forEach(({ panel, stop, id }) => {
+      if (motion.matches) {
+        panel.removeAttribute("id");
+        stop.id = id;
+      } else {
+        stop.removeAttribute("id");
+        panel.id = id;
+        panel.removeAttribute("aria-hidden");
+      }
+    });
+    if (!motion.matches) links.forEach((link) => link.removeAttribute("aria-current"));
+    schedule();
+  }
+
+  disclosure.addEventListener("toggle", schedule);
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  motion.addEventListener("change", syncMotion);
+  syncMotion();
+  const chapter = scenes.find(({ id }) => location.hash === `#${id}`);
+  if (chapter && motion.matches) {
+    disclosure.open = true;
+    chapter.stop.scrollIntoView({ behavior: "instant" });
+    schedule();
+  }
 }
 
 function initFlowArt() {
@@ -896,12 +979,7 @@ function initThemePicker() {
     document.body.dataset.theme = theme;
     options.forEach((option) => option.setAttribute("aria-pressed", String(option.dataset.themeOption === theme)));
   };
-  let saved = "signal";
-  try {
-    const preference = localStorage.getItem("vicorico-site-theme");
-    if (themes.has(preference)) saved = preference;
-  } catch { /* Storage may be disabled. */ }
-  selectTheme(saved);
+  selectTheme(document.body.dataset.theme || "signal");
   picker.addEventListener("click", () => {
     pinned = !pinned;
     setOpen(pinned);
@@ -965,92 +1043,6 @@ function initMobileMenu() {
     }
   });
   window.matchMedia("(max-width: 760px)").addEventListener("change", close);
-}
-
-function initTitleThemes() {
-  const title = document.querySelector("[data-title-themes]");
-  if (!title) return;
-  const trigger = title.querySelector(".text-flip-trigger");
-  const domains = [
-    "vico", "vico.wtf", "vicorico.com", "vicorico.xyz", "vicorico.shop",
-    "vicorico.store", "vicorico.net",
-  ];
-  let domainIndex = 0;
-
-  const themes = [
-    "chrome", "titanium", "opal", "lava", "carbon", "ice",
-    "mercury", "copper", "sapphire", "plasma", "obsidian",
-    "signal", "paper", "grove", "arcade", "neon", "gold", "hologram", "candy", "noir",
-    "sunset", "ocean", "matrix", "rose", "electric", "emerald",
-    "orbit", "prism", "vinyl", "sakura",
-  ];
-  let index = 0;
-
-  function nextTheme() {
-    index = (index + 1) % themes.length;
-    title.dataset.titleTheme = themes[index];
-    domainIndex = (domainIndex + 1) % domains.length;
-    const domain = domains[domainIndex];
-    const letters = [...domain].map((letter, letterIndex) => {
-      const span = document.createElement("span");
-      span.setAttribute("aria-hidden", "true");
-      span.style.setProperty("--i", letterIndex);
-      span.textContent = letter;
-      span.dataset.letter = letter;
-      return span;
-    });
-    trigger.replaceChildren(...letters);
-    trigger.style.fontSize = `${Math.min(1, 11 / domain.length)}em`;
-    title.setAttribute("aria-label", domain);
-    trigger.setAttribute("aria-label", `Change ${domain} title style`);
-  }
-
-  // Track the whole intro, not the moving letters: one stable input surface.
-  const intro = title.closest(".portal-start");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let frame = 0, lastTime = 0;
-  let x = 0, y = 0, targetX = 0, targetY = 0;
-  function followPointer(now) {
-    const dt = Math.min(lastTime ? now - lastTime : 16, 50);
-    lastTime = now;
-    const blend = 1 - Math.exp(-dt / 85);
-    x += (targetX - x) * blend;
-    y += (targetY - y) * blend;
-    const settled = Math.abs(targetX - x) + Math.abs(targetY - y) < 0.001;
-    if (settled) { x = targetX; y = targetY; }
-    title.style.setProperty("--follow-x", `${x * 12}px`);
-    title.style.setProperty("--follow-y", `${y * 8}px`);
-    title.style.setProperty("--follow-pitch", `${-y * 7}deg`);
-    title.style.setProperty("--follow-yaw", `${x * 10}deg`);
-    frame = settled ? 0 : requestAnimationFrame(followPointer);
-    if (settled) lastTime = 0;
-  }
-  function scheduleFollow() {
-    if (!frame) frame = requestAnimationFrame(followPointer);
-  }
-  function resetFollow() {
-    targetX = targetY = 0;
-    if (reducedMotion.matches || document.hidden) {
-      cancelAnimationFrame(frame);
-      frame = lastTime = x = y = 0;
-      for (const prop of ["x", "y", "pitch", "yaw"]) title.style.removeProperty(`--follow-${prop}`);
-    } else scheduleFollow();
-  }
-  intro?.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-    const bounds = intro.getBoundingClientRect();
-    targetX = clamp((event.clientX - bounds.left) / bounds.width * 2 - 1, -1, 1);
-    targetY = clamp((event.clientY - bounds.top) / bounds.height * 2 - 1, -1, 1);
-    scheduleFollow();
-  });
-  intro?.addEventListener("pointerleave", resetFollow);
-  intro?.addEventListener("pointercancel", resetFollow);
-  window.addEventListener("blur", resetFollow);
-  window.addEventListener("resize", resetFollow);
-  window.addEventListener("scroll", resetFollow, { passive: true });
-  document.addEventListener("visibilitychange", resetFollow);
-  reducedMotion.addEventListener("change", resetFollow);
-  trigger.addEventListener("click", nextTheme);
 }
 
 function initTravelMapZoom(canvas, svg) {
@@ -1341,13 +1333,32 @@ async function initTravelMap() {
   window.setInterval(refresh, 60000);
 }
 
-initThemePicker();
-initLanguageMenu();
-initMobileMenu();
-initTitleThemes();
-initExplore();
-initTravelMap();
-initFlowArt();
-initGithubCarousel();
-initProjectCommitCounts();
-loadGithubActivity();
+function whenNear(elements, load) {
+  const targets = elements.filter(Boolean);
+  if (!targets.length) return;
+  if (!("IntersectionObserver" in window)) {
+    load();
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    load();
+  }, { rootMargin: "360px 0px" });
+  targets.forEach((element) => observer.observe(element));
+}
+
+export function initPortfolio() {
+  initThemePicker();
+  initLanguageMenu();
+  initMobileMenu();
+  initPortalArt();
+  initBioComic();
+  initFlowArt();
+  initProjectCommitCounts();
+  whenNear([githubCarouselNode, projectArchiveNode], () => {
+    initGithubCarousel();
+    loadGithubActivity();
+  });
+  whenNear([document.querySelector("[data-travel-map]")], initTravelMap);
+}

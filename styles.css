@@ -2235,6 +2235,20 @@ button:not(:where(.booking-widget *)) {
   outline: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .explore-arriving .portal-nav {
+    visibility: hidden;
+  }
+
+  .explore-arriving .explore-section h2,
+  .explore-arriving .explore-folder {
+    animation: explore-appear 220ms cubic-bezier(.2, .75, .3, 1) both;
+  }
+
+  .explore-arriving .explore-folder:nth-child(2) { animation-delay: 35ms; }
+  .explore-arriving .explore-folder:nth-child(3) { animation-delay: 70ms; }
+}
+
 .explore-section h2 {
   margin: 0;
   font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -2968,6 +2982,17 @@ button:not(:where(.booking-widget *)) {
   color: var(--comic-paper);
 }
 
+.bio-comic-frames {
+  display: grid;
+  gap: clamp(38px, 6vw, 84px);
+  margin-block-start: 18px;
+}
+
+.bio-comic-track,
+.bio-comic-inset:is(.bio-comic-inset-desk, .bio-comic-inset-parcel) {
+  display: none;
+}
+
 .bio-comic-panel {
   position: relative;
   display: grid;
@@ -3088,41 +3113,119 @@ button:not(:where(.booking-widget *)) {
   }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .bio-comic-art img {
-      animation: bio-comic-frame 1s linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 55%;
-    }
-
-    .bio-comic-caption {
-      animation: bio-comic-caption 1s ease-out both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 44%;
-    }
-
-    .bio-comic-inset {
-      animation: bio-comic-inset 1s ease-out both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-  }
+.is-scroll-comic {
+  --comic-height: min(730px, calc(100svh - 106px));
+  --comic-step: clamp(420px, 84svh, 720px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-@keyframes bio-comic-frame {
-  from { transform: scale(1.12); }
-  to { transform: scale(1); }
+.is-scroll-comic :is(.bio-comic-stage, .bio-comic-track) {
+  grid-area: 1 / 1;
 }
 
-@keyframes bio-comic-caption {
-  from { transform: translateY(14px); }
-  to { transform: translateY(0); }
+.is-scroll-comic .bio-comic-track {
+  display: block;
+  padding-block-end: calc(var(--comic-height) * .55);
+  pointer-events: none;
 }
 
-@keyframes bio-comic-inset {
-  from { transform: translate(12px, 24px) rotate(7deg); }
-  to { transform: translate(0) rotate(3deg); }
+.is-scroll-comic .bio-comic-track > div {
+  height: var(--comic-step);
+  scroll-margin-block-start: 12px;
+}
+
+.is-scroll-comic .bio-comic-stage {
+  position: sticky;
+  inset-block-start: 12px;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-self: start;
+  height: var(--comic-height);
+  padding-block-end: 8px;
+  background: var(--comic-paper);
+}
+
+.is-scroll-comic .bio-comic-jumps {
+  position: relative;
+}
+
+.is-scroll-comic .bio-comic-jumps::after {
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: var(--comic-red);
+  content: "";
+  transform: scaleX(var(--comic-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+[dir="rtl"] .is-scroll-comic .bio-comic-jumps::after {
+  transform-origin: right;
+}
+
+.home-page .is-scroll-comic .bio-comic-jumps [aria-current] {
+  background: var(--comic-ink);
+  color: var(--comic-paper);
+}
+
+.is-scroll-comic .bio-comic-frames {
+  position: relative;
+  overflow: hidden;
+  margin-block-start: 10px;
+  border: clamp(2px, .33vw, 4px) solid var(--comic-ink);
+  background: var(--comic-ink);
+}
+
+.is-scroll-comic .bio-comic-panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  align-content: end;
+  visibility: hidden;
+  isolation: isolate;
+  opacity: var(--scene-opacity, 0);
+  transform: translateY(var(--scene-shift, 0px));
+}
+
+.is-scroll-comic .bio-comic-panel.is-visible {
+  visibility: visible;
+}
+
+.is-scroll-comic .bio-comic-art {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border: 0;
+}
+
+.is-scroll-comic .bio-comic-art img {
+  transform: scale(var(--scene-zoom, 1));
+}
+
+.is-scroll-comic .bio-comic-caption {
+  width: min(calc(100% - 24px), 31rem);
+  margin: 0 clamp(12px, 3.2vw, 38px) clamp(24px, 5vw, 52px);
+  padding: clamp(10px, 1.7vw, 19px);
+  transform: translateY(var(--caption-shift, 0px));
+}
+
+.is-scroll-comic .bio-comic-inset {
+  display: block;
+  opacity: var(--inset-reveal, 0);
+  transform: translateY(calc((1 - var(--inset-reveal, 0)) * 28px)) rotate(3deg);
+}
+
+.bio-comic-inset-desk img {
+  object-position: 88% 62%;
+  transform: scale(1.65);
+}
+
+.bio-comic-inset-parcel img {
+  object-position: 65% bottom;
+  transform: scale(1.6);
 }
 
 @keyframes portalScan {

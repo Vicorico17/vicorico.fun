@@ -1,4 +1,4 @@
-(() => {
+export function initSiteLanguage() {
   const menu = document.querySelector('[data-language-menu]');
   if (!menu) return;
   const choices = [...menu.querySelectorAll('[data-language]')];
@@ -49,7 +49,9 @@
         if (node.hasAttribute(key)) update(node, key, node.getAttribute(key), (value) => node.setAttribute(key, value));
       });
     });
-    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder', 'alt', 'title'] });
+    if (language !== 'en') {
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder', 'alt', 'title'] });
+    }
   }
   const observer = new MutationObserver(() => {
     if (!frame) frame = requestAnimationFrame(apply);
@@ -97,5 +99,4 @@
       if (currentRequest === request) menu.removeAttribute('aria-busy');
     }
   }));
-  apply();
-})();
+}

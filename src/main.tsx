@@ -101,5 +101,7 @@ function SiteNavigation() {
     </div>
   </div>
 }
-const host = document.getElementById("liquid-navbar-root")
-if (host) createRoot(host).render(<SiteNavigation />)
+export function mountSiteNavigation() {
+  const host = document.getElementById("liquid-navbar-root")
+  if (host) createRoot(host).render(<SiteNavigation />)
+}
