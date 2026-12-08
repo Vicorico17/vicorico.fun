@@ -8,6 +8,7 @@ test('liquid menu opens existing language and theme controls without PDF', async
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/')
+  await page.locator('.portal-explore').click()
   const nav = page.locator('.nimbus-nav')
   await expect(nav).toBeVisible()
   await expect(page.locator('.portal-nav')).toBeHidden()
@@ -38,6 +39,7 @@ test('liquid menu opens existing language and theme controls without PDF', async
 test('mobile labels and popup fit and Quest opens the game', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
+  await page.locator('.portal-explore').click()
   const nav = page.locator('.nimbus-nav')
   await expect(nav).toBeVisible()
   const bounds = await nav.boundingBox()
@@ -94,12 +96,14 @@ test('supplied demo renders water and all five interactive items', async ({ page
 test('Arabic translates the site, supports RTL and switches back to English', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
+  await page.locator('.portal-explore').click()
   const nav = page.locator('.nimbus-nav')
   await nav.getByRole('button', { name: 'English' }).click()
   await page.locator('#liquid-language-options').getByRole('button', { name: 'العربية' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.locator('.portal-explore')).toHaveText('يلا نستكشف! ↓')
+  await expect(page.locator('#explore-title')).toHaveText('ماذا تريد أن تفعل؟')
   await expect(page.locator('#projects-title')).toHaveText('مشاريع مختارة')
   await expect(nav.getByRole('button', { name: 'المظهر' })).toBeVisible()
   const box = await nav.boundingBox()

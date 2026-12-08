@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <script>
-      document.documentElement.classList.add('explore-pending');
       // A refresh starts a new visit at the intro, even after Explore added a hash.
       // Keep incoming deep links intact on ordinary navigation.
       if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
         history.replaceState(history.state, '', location.pathname + location.search);
       }
       if (!location.hash) {
+        document.documentElement.classList.add('explore-pending', 'intro-waiting');
         history.scrollRestoration = 'manual';
         const resetIntroScroll = () => {
           if (document.documentElement.classList.contains('explore-pending') && !location.hash) {
@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Cinzel:wght@700;900&amp;family=DM+Serif+Display:ital@0;1&amp;family=Orbitron:wght@700;900&amp;family=Righteous&amp;family=Space+Grotesk:wght@700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261203-explore">
+    <link rel="stylesheet" href="styles.css?v=20261208c">
     <!-- Privacy-friendly analytics by Plausible -->
     <script async src="https://plausible.io/js/pa-wGcIQ25BqV8L2KPJVyEii.js"></script>
     <script>
@@ -131,17 +131,18 @@
     </nav>
     <main>
       <section id="home" class="portal-start section" aria-label="Enter vico.wtf">
+        <div class="portal-gradients" aria-hidden="true">
+          <span class="portal-gradient portal-gradient-oceanic"></span>
+          <span class="portal-gradient portal-gradient-almoayyed"></span>
+          <span class="portal-gradient portal-gradient-amber"></span>
+        </div>
         <canvas class="portal-orbit-field" data-portal-art aria-hidden="true"></canvas>
-        <h1 class="text-flip" aria-label="vico.wtf" data-title-themes data-title-theme="chrome">
-          <button class="text-flip-trigger" type="button" aria-label="Change vico.wtf title style">
+        <h1 class="text-flip" aria-label="vico" data-title-themes data-title-theme="chrome">
+          <button class="text-flip-trigger" type="button" aria-label="Change vico title style">
             <span aria-hidden="true" style="--i: 0" data-letter="v">v</span>
             <span aria-hidden="true" style="--i: 1" data-letter="i">i</span>
             <span aria-hidden="true" style="--i: 2" data-letter="c">c</span>
             <span aria-hidden="true" style="--i: 3" data-letter="o">o</span>
-            <span aria-hidden="true" style="--i: 4" data-letter=".">.</span>
-            <span aria-hidden="true" style="--i: 5" data-letter="w">w</span>
-            <span aria-hidden="true" style="--i: 6" data-letter="t">t</span>
-            <span aria-hidden="true" style="--i: 7" data-letter="f">f</span>
           </button>
         </h1>
         <div class="portal-socials" role="group" aria-label="Social links">
@@ -175,10 +176,28 @@
             </svg>
           </a>
         </div>
-        <a class="portal-enter portal-explore" href="#proof">
+        <a class="portal-enter portal-explore" href="#explore">
           <span>EXPLORE</span>
           <span aria-hidden="true">↓</span>
         </a>
+      </section>
+
+      <section id="explore" class="explore-section section" aria-labelledby="explore-title" tabindex="-1">
+        <h2 id="explore-title">What do you wanna do?</h2>
+        <div class="explore-options">
+          <a class="explore-folder" href="#about">
+            <span class="explore-folder-files" aria-hidden="true"></span>
+            <span class="explore-folder-front">Bio &amp; history<span aria-hidden="true">→</span></span>
+          </a>
+          <a class="explore-folder" href="#proof">
+            <span class="explore-folder-files" aria-hidden="true"></span>
+            <span class="explore-folder-front">Business<span aria-hidden="true">→</span></span>
+          </a>
+          <a class="explore-folder" href="game.html">
+            <span class="explore-folder-files" aria-hidden="true"></span>
+            <span class="explore-folder-front">Play a game<span aria-hidden="true">→</span></span>
+          </a>
+        </div>
       </section>
 
       <section id="proof" class="proof-section section" aria-labelledby="proof-title">
@@ -250,7 +269,6 @@
           </div>
 
           <div class="journey-panel">
-          <h3 class="journey-heading">The path so far</h3>
           <details class="journey-history">
             <summary>
               <span class="journey-current">
@@ -312,6 +330,39 @@
 
           </dl>
         </div>
+        <section class="bio-comic" aria-labelledby="bio-comic-title">
+          <h3 id="bio-comic-title">The path so far</h3>
+          <figure class="bio-comic-panel">
+            <div class="bio-comic-art">
+              <img src="assets/bio-comic/started-young.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="bio-comic-caption">
+              <time datetime="2010">2010</time>
+              <h4>Started young</h4>
+              <p>Started coding at 10, selling cupcakes, and learning early that products, margins, and distribution are a real game.</p>
+            </figcaption>
+          </figure>
+          <figure class="bio-comic-panel">
+            <div class="bio-comic-art">
+              <img src="assets/bio-comic/baguri-and-spritzbox.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="bio-comic-caption">
+              <time datetime="2019">2019</time>
+              <h4>Baguri and Spritzbox</h4>
+              <p>Launched Baguri, a Romanian marketplace for independent designers, and Spritzbox, a DIY home cocktail delivery kit.</p>
+            </figcaption>
+          </figure>
+          <figure class="bio-comic-panel">
+            <div class="bio-comic-art">
+              <img src="assets/bio-comic/ai-and-crypto.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="bio-comic-caption">
+              <time datetime="2025">2025</time>
+              <h4>AI, crypto, and agentic commerce</h4>
+              <p>Built across AI infrastructure, local-first applications, crypto tooling, and agentic commerce.</p>
+            </figcaption>
+          </figure>
+        </section>
         <figure class="travel-map" aria-labelledby="travel-map-title">
           <figcaption class="travel-map-heading">
             <div>
@@ -1739,7 +1790,7 @@
     </main>
     <div id="liquid-navbar-root" class="site-liquid-dock"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script src="language.js?v=20261110b"></script>
-    <script src="site.js?v=20261031b"></script>
+    <script src="language.js?v=20261208c"></script>
+    <script src="site.js?v=20261208"></script>
   </body>
 </html>

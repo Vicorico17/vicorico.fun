@@ -33,6 +33,15 @@ html.explore-pending body.home-page {
   overscroll-behavior: none;
 }
 
+.explore-pending .portal-orbit-field,
+.intro-waiting .portal-explore {
+  visibility: hidden;
+}
+
+.explore-pending :is(.portal-nav, .site-liquid-dock, .portal-socials, .portal-start ~ section) {
+  display: none;
+}
+
 body {
   margin: 0;
   color: var(--ink);
@@ -1456,6 +1465,68 @@ button:not(:where(.booking-widget *)) {
   animation: portalScan 14s linear infinite;
 }
 
+.portal-gradients {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.portal-gradient {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.215'/%3E%3C/svg%3E");
+  --scrim: radial-gradient(ellipse at center, rgb(6 5 10 / .64), rgb(6 5 10 / .28) 42%, transparent 76%);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-color: var(--gradient-base);
+  background-image: var(--grain), var(--scrim), var(--gradient-waves);
+  background-size: 120px 120px, auto, auto, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: overlay, normal, normal, normal, normal, normal;
+}
+
+.portal-gradient-oceanic {
+  --gradient-base: #123a6b;
+  --gradient-waves:
+    radial-gradient(150% 48.4% at 41.58% 6%, rgb(234 247 251 / .92), rgb(234 247 251 / .77648) 13.25%, rgb(234 247 251 / .46) 26.5%, rgb(234 247 251 / .14352) 39.75%, rgb(234 247 251 / 0) 53%),
+    radial-gradient(150% 48.4% at 42.42% 33%, rgb(127 198 230 / .92), rgb(127 198 230 / .77648) 13.25%, rgb(127 198 230 / .46) 26.5%, rgb(127 198 230 / .14352) 39.75%, rgb(127 198 230 / 0) 53%),
+    radial-gradient(150% 48.4% at 51.19% 67%, rgb(46 124 192 / .92), rgb(46 124 192 / .77648) 13.25%, rgb(46 124 192 / .46) 26.5%, rgb(46 124 192 / .14352) 39.75%, rgb(46 124 192 / 0) 53%),
+    radial-gradient(150% 48.4% at 53.67% 94%, rgb(18 58 107 / .92), rgb(18 58 107 / .77648) 13.25%, rgb(18 58 107 / .46) 26.5%, rgb(18 58 107 / .14352) 39.75%, rgb(18 58 107 / 0) 53%);
+}
+
+.portal-gradient-almoayyed {
+  --gradient-base: #d7d5d5;
+  --gradient-waves:
+    radial-gradient(ellipse 42% 84% at 30% 67%, rgb(49 5 39 / .82), transparent 86%),
+    radial-gradient(ellipse 62% 68% at 53% 0%, rgb(57 5 31 / .68), transparent 84%),
+    radial-gradient(ellipse 74% 66% at 100% 100%, #fff, transparent);
+  --gradient-delay: 11s;
+}
+
+.portal-gradient-amber {
+  --gradient-base: #311221;
+  --gradient-waves:
+    radial-gradient(150% 52% at 64% -3%, #fff0cd, #ffc076 28%, transparent 65%),
+    radial-gradient(150% 52% at 36% 31%, #ec9863, #b85b52 31%, transparent 69%),
+    radial-gradient(140% 55% at 59% 68%, #a4414e, #652c42 25%, transparent 68%);
+  --gradient-delay: 22s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explore-pending .portal-gradients {
+    display: block;
+  }
+
+  .explore-pending .portal-gradient {
+    animation: portal-gradient-cycle 33s ease-in-out var(--gradient-delay, 0s) infinite;
+  }
+}
+
+@keyframes portal-gradient-cycle {
+  0%, 4%, 27%, 100% { opacity: 0; }
+  10%, 21% { opacity: 1; }
+}
+
 .portal-orbit-field {
   position: absolute;
   inset: 0;
@@ -2125,7 +2196,7 @@ button:not(:where(.booking-widget *)) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portal-start .portal-explore::before {
+  html:not(.intro-waiting) .portal-start .portal-explore::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -2134,10 +2205,176 @@ button:not(:where(.booking-widget *)) {
     transform: translateX(-100%);
     animation: explore-glint 850ms ease-out 550ms 1;
   }
+
+  .explore-pending:not(.intro-waiting) .portal-explore {
+    animation: explore-appear 360ms ease-out both;
+  }
 }
 
 @keyframes explore-glint {
   to { transform: translateX(100%); }
+}
+
+@keyframes explore-appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.explore-section {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  gap: clamp(24px, 5vw, 48px);
+  padding-block: 4rem 7rem;
+  text-align: center;
+}
+
+.explore-section:focus {
+  outline: none;
+}
+
+.explore-section h2 {
+  margin: 0;
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.explore-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 36px);
+  width: min(100%, 54rem);
+  margin-inline: auto;
+}
+
+.explore-folder {
+  --folder-accent: #8ca5fc;
+  --folder-radius: 18px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(150px, 19vw, 206px);
+  border-radius: var(--folder-radius);
+  color: var(--ink);
+}
+
+.explore-folder[href="#proof"] {
+  --folder-accent: #66d8b8;
+}
+
+.explore-folder[href="game.html"] {
+  --folder-accent: #ed9693;
+}
+
+.explore-folder::before {
+  position: absolute;
+  inset: 27% 0 0;
+  z-index: -2;
+  content: "";
+  border: 1px solid color-mix(in srgb, var(--folder-accent) 46%, transparent);
+  border-radius: var(--folder-radius);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--folder-accent) 56%, var(--panel)), var(--panel));
+  clip-path: polygon(0 0, 36% 0, 45% 13%, 100% 13%, 100% 100%, 0 100%);
+}
+
+.explore-folder-files {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.explore-folder-files::before,
+.explore-folder-files::after {
+  position: absolute;
+  inset: 21% 18% 14%;
+  content: "";
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(180deg, #fff5 0 2px, transparent 2px 9px) 25% 44% / 55% 24% no-repeat,
+    linear-gradient(150deg, color-mix(in srgb, var(--folder-accent) 63%, #fff), var(--folder-accent));
+  box-shadow: 0 6px 16px #0003;
+  transform: translateX(-8%) rotate(-7deg);
+  transform-origin: center bottom;
+}
+
+.explore-folder-files::after {
+  transform: translateX(8%) rotate(9deg);
+}
+
+.explore-folder-front {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: clamp(80px, 11vw, 120px);
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid color-mix(in srgb, var(--folder-accent) 42%, var(--line));
+  border-radius: var(--folder-radius);
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--folder-accent) 22%, var(--panel)),
+    color-mix(in srgb, var(--ink) 8%, var(--panel)));
+  box-shadow: inset 0 1px 0 #fff4, 0 14px 28px #0003;
+  backdrop-filter: blur(14px);
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-weight: 700;
+  text-align: start;
+}
+
+.explore-folder:is(:hover, :focus-visible) .explore-folder-front {
+  border-color: var(--folder-accent);
+}
+
+.explore-folder:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+[dir="rtl"] .explore-folder-front span {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explore-folder-files::before,
+  .explore-folder-files::after {
+    transition: transform 350ms cubic-bezier(.2, .8, .25, 1);
+  }
+
+  .explore-folder:is(:hover, :focus-visible) .explore-folder-files::before {
+    transform: translate(-15%, -14%) rotate(-15deg);
+  }
+
+  .explore-folder:is(:hover, :focus-visible) .explore-folder-files::after {
+    transform: translate(15%, -17%) rotate(17deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .explore-options {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 23rem);
+    gap: 12px;
+  }
+
+  .explore-folder {
+    min-height: 106px;
+  }
+
+  .explore-folder-files {
+    inset-inline: 8%;
+  }
+
+  .explore-folder-front {
+    min-height: 60px;
+  }
 }
 
 .about-intro {
@@ -2532,14 +2769,6 @@ button:not(:where(.booking-widget *)) {
   gap: 14px;
 }
 
-.journey-heading {
-  margin: 0;
-  color: #f7d58a;
-  font-size: clamp(1.2rem, 2.3vw, 1.65rem);
-  font-weight: 850;
-  letter-spacing: -0.02em;
-}
-
 .journey-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2638,6 +2867,105 @@ button:not(:where(.booking-widget *)) {
 .journey-list p {
   font-size: 0.92rem;
   line-height: 1.5;
+}
+
+.bio-comic {
+  --comic-ink: #211910;
+  --comic-paper: #f5e8cf;
+  display: grid;
+  gap: clamp(28px, 6vw, 68px);
+  min-width: 0;
+  padding: clamp(16px, 5vw, 56px);
+  background: var(--comic-paper);
+  color: var(--comic-ink);
+}
+
+.home-page .bio-comic :is(h3, h4, p, time) {
+  margin: 0;
+  color: var(--comic-ink);
+}
+
+.bio-comic h3 {
+  font: 900 clamp(2.3rem, 6vw, 5rem) / .95 Georgia, serif;
+  letter-spacing: -.055em;
+}
+
+.bio-comic-panel {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+}
+
+.bio-comic-art {
+  width: 100%;
+  overflow: hidden;
+  border: clamp(2px, .42vw, 5px) solid var(--comic-ink);
+  background: #d3b88f;
+}
+
+.bio-comic-art img {
+  width: 100%;
+  height: auto;
+}
+
+.bio-comic-caption {
+  z-index: 1;
+  display: grid;
+  gap: 7px;
+  width: min(95%, 32rem);
+  margin-block-start: clamp(-22px, -2.35vw, -10px);
+  margin-inline-start: clamp(6px, 2.7vw, 28px);
+  border: 2px solid var(--comic-ink);
+  padding: clamp(10px, 2.1vw, 23px);
+  background: #fff5df;
+  box-shadow: 4px 4px var(--comic-ink);
+  font: 400 clamp(.85rem, 1.8vw, 1rem) / 1.5 "Courier New", monospace;
+}
+
+.bio-comic-caption time {
+  font-weight: 700;
+}
+
+.bio-comic-caption h4 {
+  font: 900 clamp(1.22rem, 3vw, 2rem) / 1.1 Georgia, serif;
+}
+
+@media (min-width: 760px) {
+  .bio-comic-panel:nth-of-type(even) {
+    width: 78%;
+    justify-self: end;
+  }
+
+  .bio-comic-panel:nth-of-type(even) .bio-comic-caption {
+    justify-self: end;
+    margin-inline: 0 28px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bio-comic-art img {
+      animation: bio-comic-frame 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+
+    .bio-comic-caption {
+      animation: bio-comic-caption 1s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 44%;
+    }
+  }
+}
+
+@keyframes bio-comic-frame {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+
+@keyframes bio-comic-caption {
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
 }
 
 @keyframes portalScan {

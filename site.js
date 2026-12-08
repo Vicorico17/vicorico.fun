@@ -5,17 +5,6 @@ const portalArtNode = document.querySelector("[data-portal-art]");
 const projectArchiveNode = document.querySelector("#projects .proof-grid");
 const projectPushDates = new Map();
 
-// Keep the landing screen in place until Explore is activated, including on touch devices.
-const exploreLink = document.querySelector(".portal-explore");
-if (exploreLink) {
-  const gatedSections = [...document.querySelectorAll(".portal-start ~ section")];
-  gatedSections.forEach((section) => { section.inert = true; });
-  exploreLink.addEventListener("click", () => {
-    gatedSections.forEach((section) => { section.inert = false; });
-    document.documentElement.classList.remove("explore-pending");
-  }, { once: true });
-}
-
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
@@ -24,11 +13,26 @@ function lerp(start, end, amount) {
   return start + (end - start) * amount;
 }
 
+function initExplore() {
+  const root = document.documentElement;
+  if (!root.classList.contains("explore-pending")) {
+    initPortalArt();
+    return;
+  }
+
+  window.setTimeout(() => root.classList.remove("intro-waiting"), 2500);
+  document.querySelector(".portal-explore").addEventListener("click", () => {
+    root.classList.remove("explore-pending");
+    initPortalArt();
+  }, { once: true });
+}
+
 function initPortalArt() {
   if (!portalArtNode) return;
 
   const canvas = portalArtNode;
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const capabilityLabels = [
     "AI INFRA",
@@ -314,6 +318,7 @@ let githubCarouselInView = true;
 function githubVisibleCards() {
   if (!latestReposNode || githubCarouselCards.length === 0) return 1;
   const cardWidth = githubCarouselCards[0].getBoundingClientRect().width;
+  if (!cardWidth) return 1;
   const gap = Number.parseFloat(window.getComputedStyle(latestReposNode).columnGap) || 0;
   return Math.max(1, Math.min(githubCarouselCards.length, Math.floor((latestReposNode.clientWidth + gap) / (cardWidth + gap) + 0.02)));
 }
@@ -967,7 +972,7 @@ function initTitleThemes() {
   if (!title) return;
   const trigger = title.querySelector(".text-flip-trigger");
   const domains = [
-    "vico.wtf", "vicorico.com", "vicorico.xyz", "vicorico.shop",
+    "vico", "vico.wtf", "vicorico.com", "vicorico.xyz", "vicorico.shop",
     "vicorico.store", "vicorico.net",
   ];
   let domainIndex = 0;
@@ -1340,8 +1345,8 @@ initThemePicker();
 initLanguageMenu();
 initMobileMenu();
 initTitleThemes();
+initExplore();
 initTravelMap();
-initPortalArt();
 initFlowArt();
 initGithubCarousel();
 initProjectCommitCounts();
