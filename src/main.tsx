@@ -1,6 +1,7 @@
 import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { Palette } from "lucide-react"
+import { Analytics } from "@vercel/analytics/react"
 import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar"
 import "./globals.css"
 
@@ -71,35 +72,38 @@ function SiteNavigation() {
     { label: "Vico’s Quest", href: "game.html", icon: <img src="assets/vicos-quest.svg" width={24} height={24} alt="" />, fx: "pop", translate: "no" },
   ]
 
-  return <div ref={wrapper} onKeyDown={event => {
-    if (event.key === "Escape" && panel) {
-      event.preventDefault(); setPanel(null); focusTrigger(panel === "language" ? 0 : 1)
-    }
-    if (event.key === "ArrowDown" && (event.target as HTMLElement).closest(".nimbus-item")) {
-      const index = Array.from(wrapper.current!.querySelectorAll(".nimbus-item")).indexOf(event.target as Element)
-      if (index < 0 || index > 1) return
-      event.preventDefault()
-      setPanel(index === 0 ? "language" : "theme")
-      requestAnimationFrame(() => wrapper.current?.querySelector<HTMLButtonElement>(".liquid-options:not([hidden]) button")?.focus())
-    }
-  }} onBlur={event => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setPanel(null)
-  }}>
-    <LiquidNavbar items={items} active={active} onChange={setActive} tone={theme === "paper" ? "light" : "dark"} sound={false} compact={false} />
-    <div className="liquid-options" id="liquid-language-options" role="group" aria-label="Website language" hidden={panel !== "language"} translate="no">
-      {languages.map(item => <button key={item.code} type="button" lang={item.code} dir="auto" aria-pressed={language === item.code} onClick={() => {
-        const button = document.querySelector<HTMLButtonElement>(`[data-language="${item.code}"]`)
-        if (button) { pendingLanguage.current = true; button.click() }
-      }}><img src={`assets/flags/${item.flag}.svg`} width={24} height={16} alt="" /><span>{item.label}</span></button>)}
-      <p role="status">{status}</p>
+  return <>
+    <div ref={wrapper} onKeyDown={event => {
+      if (event.key === "Escape" && panel) {
+        event.preventDefault(); setPanel(null); focusTrigger(panel === "language" ? 0 : 1)
+      }
+      if (event.key === "ArrowDown" && (event.target as HTMLElement).closest(".nimbus-item")) {
+        const index = Array.from(wrapper.current!.querySelectorAll(".nimbus-item")).indexOf(event.target as Element)
+        if (index < 0 || index > 1) return
+        event.preventDefault()
+        setPanel(index === 0 ? "language" : "theme")
+        requestAnimationFrame(() => wrapper.current?.querySelector<HTMLButtonElement>(".liquid-options:not([hidden]) button")?.focus())
+      }
+    }} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setPanel(null)
+    }}>
+      <LiquidNavbar items={items} active={active} onChange={setActive} tone={theme === "paper" ? "light" : "dark"} sound={false} compact={false} />
+      <div className="liquid-options" id="liquid-language-options" role="group" aria-label="Website language" hidden={panel !== "language"} translate="no">
+        {languages.map(item => <button key={item.code} type="button" lang={item.code} dir="auto" aria-pressed={language === item.code} onClick={() => {
+          const button = document.querySelector<HTMLButtonElement>(`[data-language="${item.code}"]`)
+          if (button) { pendingLanguage.current = true; button.click() }
+        }}><img src={`assets/flags/${item.flag}.svg`} width={24} height={16} alt="" /><span>{item.label}</span></button>)}
+        <p role="status">{status}</p>
+      </div>
+      <div className="liquid-options" id="liquid-theme-options" role="group" aria-label="Choose website theme" hidden={panel !== "theme"}>
+        {themes.map(item => <button key={item.value} type="button" aria-pressed={theme === item.value} onClick={() => {
+          document.querySelector<HTMLButtonElement>(`[data-theme-option="${item.value}"]`)?.click()
+          setPanel(null); focusTrigger(1)
+        }}><span aria-hidden="true">{item.icon}</span><span>{item.label}</span></button>)}
+      </div>
     </div>
-    <div className="liquid-options" id="liquid-theme-options" role="group" aria-label="Choose website theme" hidden={panel !== "theme"}>
-      {themes.map(item => <button key={item.value} type="button" aria-pressed={theme === item.value} onClick={() => {
-        document.querySelector<HTMLButtonElement>(`[data-theme-option="${item.value}"]`)?.click()
-        setPanel(null); focusTrigger(1)
-      }}><span aria-hidden="true">{item.icon}</span><span>{item.label}</span></button>)}
-    </div>
-  </div>
+    <Analytics />
+  </>
 }
 export function mountSiteNavigation() {
   const host = document.getElementById("liquid-navbar-root")
