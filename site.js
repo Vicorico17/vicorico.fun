@@ -210,18 +210,27 @@ function initPortalArt() {
 function initBioComic() {
   const disclosure = document.querySelector(".bio-comic-disclosure");
   if (!disclosure) return;
+  const comic = disclosure.querySelector(".bio-comic");
   const story = disclosure.querySelector(".bio-comic-story");
   const stage = story.querySelector(".bio-comic-stage");
   const track = story.querySelector(".bio-comic-track");
+  const toggle = disclosure.querySelector("summary");
+  const closeButton = comic.querySelector(".bio-comic-close");
+  const reader = document.createElement("dialog");
+  const modalSupported = typeof reader.showModal === "function";
   const links = [...story.querySelectorAll(".bio-comic-jumps a")];
   const scenes = [...story.querySelectorAll(".bio-comic-panel")].map((panel) => {
     const stop = document.createElement("div");
     track.append(stop);
+    const artwork = panel.querySelector(".bio-comic-art img");
+    panel.style.setProperty("--scene-image", `url("${artwork.src}")`);
     return { panel, stop, id: panel.id };
   });
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 570px)");
   let frame = 0;
   let current = -1;
+  let returnHash;
+  let returnScroll;
 
   function draw() {
     frame = 0;
@@ -237,7 +246,10 @@ function initBioComic() {
 
     if (active !== current) {
       current = active;
-      scenes.forEach(({ panel }, i) => panel.setAttribute("aria-hidden", String(i !== current)));
+      scenes.forEach(({ panel }, i) => {
+        panel.classList.toggle("is-current", i === current);
+        panel.setAttribute("aria-hidden", String(i !== current));
+      });
       links.forEach((link, i) => {
         if (i === current) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
@@ -259,7 +271,7 @@ function initBioComic() {
   }
 
   function schedule() {
-    if (motion.matches && disclosure.open && !frame) frame = requestAnimationFrame(draw);
+    if (motion.matches && (reader.open || disclosure.open) && !frame) frame = requestAnimationFrame(draw);
   }
 
   function syncMotion() {
@@ -273,6 +285,7 @@ function initBioComic() {
       } else {
         stop.removeAttribute("id");
         panel.id = id;
+        panel.classList.remove("is-current");
         panel.removeAttribute("aria-hidden");
       }
     });
@@ -280,13 +293,64 @@ function initBioComic() {
     schedule();
   }
 
-  disclosure.addEventListener("toggle", schedule);
+  const chapterFromHash = () => scenes.find(({ id }) => location.hash === `#${id}`);
+
+  function openReader(chapter) {
+    if (!modalSupported || reader.open) return;
+    returnHash = chapter ? "#about" : location.hash;
+    if (chapter) document.getElementById("about").scrollIntoView({ behavior: "instant" });
+    returnScroll = window.scrollY;
+    reader.append(comic);
+    closeButton.hidden = false;
+    document.documentElement.classList.add("comic-reader-open");
+    reader.showModal();
+    reader.scrollTop = 0;
+    if (chapter) {
+      (motion.matches ? chapter.stop : chapter.panel).scrollIntoView({ behavior: "instant" });
+    }
+    schedule();
+  }
+
+  if (modalSupported) {
+    reader.className = "bio-comic-reader";
+    reader.setAttribute("aria-labelledby", "bio-comic-title");
+    document.body.append(reader);
+    closeButton.setAttribute("autofocus", "");
+    closeButton.addEventListener("click", () => reader.close());
+    reader.addEventListener("scroll", schedule, { passive: true });
+    reader.addEventListener("close", () => {
+      document.documentElement.classList.remove("comic-reader-open");
+      closeButton.hidden = true;
+      disclosure.open = false;
+      disclosure.append(comic);
+      if (chapterFromHash()) history.replaceState(history.state, "", returnHash || location.pathname + location.search);
+      toggle.focus({ preventScroll: true });
+      window.scrollTo({ top: returnScroll, behavior: "instant" });
+    });
+    toggle.addEventListener("click", (event) => {
+      if (reader.open) return;
+      event.preventDefault();
+      openReader();
+    });
+    window.addEventListener("hashchange", () => {
+      const chapter = chapterFromHash();
+      if (chapter && !reader.open) openReader(chapter);
+      if (!chapter && reader.open) reader.close();
+    });
+  }
+
+  disclosure.addEventListener("toggle", () => {
+    if (modalSupported && disclosure.open && !reader.open) openReader(chapterFromHash());
+    schedule();
+  });
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   motion.addEventListener("change", syncMotion);
   syncMotion();
-  const chapter = scenes.find(({ id }) => location.hash === `#${id}`);
-  if (chapter && motion.matches) {
+  const chapter = chapterFromHash();
+  if (modalSupported && (chapter || disclosure.open)) {
+    openReader(chapter);
+  } else if (chapter && motion.matches) {
     disclosure.open = true;
     chapter.stop.scrollIntoView({ behavior: "instant" });
     schedule();
