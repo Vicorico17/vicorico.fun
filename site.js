@@ -707,11 +707,13 @@ function latestGithubRepos(repos) {
 }
 
 function githubBusinessDetails(repo) {
+  const slug = repo.html_url.replace(/\/$/, "").split("/").at(-1).toLowerCase();
   const archive = [...(projectArchiveNode?.querySelectorAll("article") || [])].find((card) =>
     [...card.querySelectorAll('a[href]')].some((link) => link.href.replace(/\/$/, "").toLowerCase() === repo.html_url.toLowerCase()));
   const fallback = [...(latestReposNode?.querySelectorAll(".github-live-card") || [])].find((card) =>
     card.dataset.repoUrl === repo.html_url);
   return {
+    slug,
     name: archive?.querySelector("h3")?.textContent || fallback?.querySelector("h4 a, h4")?.lastChild?.textContent || repo.name,
     description: (window.siteI18n?.originalText(archive?.querySelector("p")) || archive?.querySelector("p")?.textContent) || repo.description || fallback?.querySelector("p")?.textContent || "Explore this project on GitHub.",
     logo: archive?.querySelector(".proof-artifact-logo img")?.getAttribute("src"),
@@ -728,18 +730,40 @@ function projectWebsite(value) {
   } catch { return null; }
 }
 
+const businessLogos = new Map([
+  ["vicorico.fun", "assets/vicorico-mark.svg"],
+  ["homesports", "assets/business-icons/homesports.webp"],
+  ["tap-time", "assets/business-icons/taptime.svg"],
+  ["bvb.lol", "assets/business-icons/bvb-lol.svg"],
+]);
+
+const businessIconPaths = new Map([
+  ["masscall", "M3 11v2m4-5v8m5-12v16m5-13v10m4-6v2"],
+  ["homesports", "M8 5h8l2 3 3 1 1 8-2 2-4-3H8l-4 3-2-2 1-8 3-1 2-3Zm0 4v4m-2-2h4m5 0h.01m3 2h.01"],
+  ["libergent", "M9.5 16a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15 15l5.5 5.5"],
+  ["distronow", "M3 10v4h5l10 4V6l-10 4H3Zm5 4 2 6h3l-2-5m10-6 2-2m-2 7 2 2"],
+  ["clip-ro", "M3 9h18v10H3zM3 9l2-4h16l-2 4M9 5l-2 4m8-4-2 4m-2 3 4 2-4 2z"],
+  ["bvb.lol", "M4 20V4m0 16h16M8 15l4-5 4 2 4-6"],
+  ["tap-time", "M3 7h18v10H3zM3 11h18m-14 3h4"],
+]);
+
 function githubBusinessLogo(business) {
   const mark = document.createElement("span");
   mark.className = "github-business-logo";
   mark.setAttribute("aria-hidden", "true");
-  mark.textContent = business.name.trim().slice(0, 2).toUpperCase();
-  let src = business.logo;
-  if (!src && business.homepage) {
-    try {
-      const url = new URL(business.homepage);
-      if (["https:", "http:"].includes(url.protocol)) src = `${url.origin}/favicon.ico`;
-    } catch { /* Keep initials for invalid or missing homepages. */ }
-  }
+  const namespace = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(namespace, "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("fill", "none");
+  icon.setAttribute("stroke", "currentColor");
+  icon.setAttribute("stroke-width", "1.7");
+  icon.setAttribute("stroke-linecap", "round");
+  icon.setAttribute("stroke-linejoin", "round");
+  const path = document.createElementNS(namespace, "path");
+  path.setAttribute("d", businessIconPaths.get(business.slug) || "M8 6 2 12l6 6m8-12 6 6-6 6m-2-15-4 18");
+  icon.append(path);
+  mark.append(icon);
+  const src = businessLogos.get(business.slug) || business.logo;
   if (src) {
     const image = document.createElement("img");
     image.alt = "";

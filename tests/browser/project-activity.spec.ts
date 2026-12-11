@@ -1,5 +1,25 @@
 import { test, expect } from '@playwright/test'
 
+test('Latest Builds follows the project archive and every live card has an icon', async ({ page }) => {
+  const slugs = ['vicorico.fun', 'masscall', 'homesports', 'libergent', 'distronow', 'new-project']
+  await page.route('https://api.github.com/**', route => {
+    if (!route.request().url().includes('/users/')) return route.fulfill({ json: [] })
+    return route.fulfill({ json: slugs.map(name => ({
+      id: name, name, full_name: `Vicorico17/${name}`, html_url: `https://github.com/Vicorico17/${name}`,
+      pushed_at: new Date().toISOString(),
+    })) })
+  })
+  await page.goto('/#proof')
+  const layout = await page.locator('#projects').evaluate(element =>
+    Boolean(element.compareDocumentPosition(document.getElementById('proof')!) & Node.DOCUMENT_POSITION_FOLLOWING))
+  expect(layout).toBe(true)
+  const cards = page.locator('.github-live-card')
+  await expect(cards).toHaveCount(slugs.length)
+  await expect(cards.locator('.github-business-logo :is(svg, img)')).toHaveCount(slugs.length)
+  await expect(cards.locator('.github-business-logo img[src*="homesports"]')).toHaveCount(1)
+  await expect(cards.locator('.github-business-logo img[src*="vicorico-mark"]')).toHaveCount(1)
+})
+
 for (const scenario of ['snapshot', 'cached', 'no-data']) {
   test(`project counts tolerate GitHub rate limits with ${scenario}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

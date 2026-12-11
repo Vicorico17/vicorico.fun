@@ -2278,7 +2278,7 @@ button:not(:where(.booking-widget *)) {
   color: var(--ink);
 }
 
-.explore-folder[href="#proof"] {
+.explore-folder[href="#chapters"] {
   --folder-accent: #66d8b8;
 }
 
@@ -6457,10 +6457,12 @@ dd {
   background: rgba(35, 146, 112, 0.25);
 }
 
-.github-live-card h4 a {
+.github-live-card h4,
+.github-live-card h4 > :is(a, span) {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .github-business-logo {
@@ -6474,8 +6476,6 @@ dd {
   border: 1px solid rgba(160, 160, 180, 0.3);
   border-radius: 9px;
   background: rgba(160, 160, 180, 0.12);
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
 }
 
 .github-business-logo img {
@@ -6483,6 +6483,16 @@ dd {
   height: 28px;
   object-fit: contain;
   border-radius: 5px;
+}
+
+.github-business-logo svg {
+  width: 20px;
+  height: 20px;
+  color: #a7d8ed;
+}
+
+.home-page[data-theme="paper"] .github-business-logo svg {
+  color: #24566a;
 }
 
 .language-menu {
