@@ -2892,27 +2892,40 @@ button:not(:where(.booking-widget *)) {
   --comic-type: "Special Elite", "Courier New", monospace;
 }
 
-.bio-comic-disclosure {
-  justify-self: center;
-  width: min(1320px, calc(100vw - 32px));
+.home-page .about-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.about-details .bio-facts {
+  flex: 1 1 340px;
   min-width: 0;
 }
 
-.bio-comic-toggle {
+.bio-comic-disclosure {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.about-details .bio-comic-toggle {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   min-height: 54px;
   width: fit-content;
   max-width: 100%;
-  padding: 10px 16px;
+  padding: 7px 14px 7px 9px;
+  border-radius: 12px;
   border: 2px solid var(--comic-ink);
   background: var(--comic-paper);
   box-shadow: 4px 4px var(--comic-red);
   color: var(--comic-ink);
   cursor: pointer;
-  font: 400 clamp(1.25rem, 3vw, 1.65rem) / 1.1 var(--comic-serif);
+  font: 700 1.05rem / 1.2 system-ui, sans-serif;
   list-style: none;
 }
 
@@ -2920,16 +2933,17 @@ button:not(:where(.booking-widget *)) {
   display: none;
 }
 
-.bio-comic-toggle span::before {
-  content: "+";
+.bio-comic-toggle svg {
+  flex: none;
 }
 
-.bio-comic-disclosure[open] .bio-comic-toggle span::before {
-  content: "−";
+.about-details .bio-comic-toggle:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px var(--comic-red);
 }
 
-.bio-comic-toggle:hover {
-  background: #f6ecd6;
+.about-details .bio-comic-toggle:hover {
+  background: #ffdf85;
 }
 
 .bio-comic-toggle:focus-visible {
